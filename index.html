@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>전자석 실험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: 교과서 탐구활동 지면처럼 — 상단 단계 띠 + 한 번에 한 장면, 실험대(stage)는 밝은 실험 매트 */
+:root{
+  --bg:#eef5f7; --surface:#ffffff; --surface-2:#e3eef2; --fg:#1b2a33; --muted:#566c78; --line:#c9dce3;
+  --teal:#1597ad; --teal-ink:#0b6f80; --teal-soft:#d4eef3;
+  --volt:#2c5cc9; --glow:#ffc531; --glow-soft:#fff3c4;
+  --ok:#1f8a4c; --ok-soft:#dcf3e5; --bad:#c8373d; --bad-soft:#fbe1e2;
+  --stage:#f7f9fa; --stage-line:#d6dee3; --paper:#ffffff;
+  --display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1b21; --surface:#172830; --surface-2:#1e333d; --fg:#e4f0f4; --muted:#9db4be; --line:#2c4552;
+  --teal:#3cc0d6; --teal-ink:#7fdcec; --teal-soft:#183f49;
+  --volt:#7ea2ff; --glow:#ffcf4d; --glow-soft:#463b12;
+  --ok:#5bd38c; --ok-soft:#173a27; --bad:#ff7b80; --bad-soft:#47201f;
+  --stage:#e9eef1; --stage-line:#b9c6cd; --paper:#f4f7f8; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1b21; --surface:#172830; --surface-2:#1e333d; --fg:#e4f0f4; --muted:#9db4be; --line:#2c4552;
+  --teal:#3cc0d6; --teal-ink:#7fdcec; --teal-soft:#183f49;
+  --volt:#7ea2ff; --glow:#ffcf4d; --glow-soft:#463b12;
+  --ok:#5bd38c; --ok-soft:#173a27; --bad:#ff7b80; --bad-soft:#47201f;
+  --stage:#e9eef1; --stage-line:#b9c6cd; --paper:#f4f7f8; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,3vw,32px);padding-block:20px 60px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:18px}
+.badge{font-family:var(--display);background:var(--teal);color:#fff;border-radius:18px 18px 18px 4px;padding:8px 14px;font-size:1.25rem;line-height:1.1;text-align:center}
+.top-text{flex:1;min-width:0}
+.top-text .kicker{color:var(--teal-ink);font-family:var(--display);font-size:1rem}
+.top-text h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.top-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.85rem;color:var(--muted)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;color:var(--muted)}
+.ghost:hover{border-color:var(--teal);color:var(--teal-ink)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.steps button{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.steps .n{font-family:var(--display);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);font-size:1rem}
+.steps .t{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.steps button[aria-current="step"]{border-color:var(--teal);background:var(--teal-soft)}
+.steps button[aria-current="step"] .n{background:var(--teal);color:#fff}
+.steps button.done .n{background:var(--ok);color:#fff}
+@media (max-width:640px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* sections */
+.scene{display:flex;flex-direction:column;gap:18px}
+.scene-head{display:flex;flex-direction:column;gap:6px}
+.tag{align-self:flex-start;font-family:var(--display);font-size:.95rem;color:#fff;background:var(--teal);padding:2px 12px;border-radius:999px}
+.scene-head h2{font-size:clamp(1.4rem,3vw,1.9rem)}
+.lead{color:var(--muted);margin:0;max-width:65ch}
+.q{display:flex;gap:10px;align-items:flex-start;font-size:1.08rem;margin:0}
+.q .num{flex:none;font-family:var(--display);width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:.95rem;margin-top:1px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.row-end{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{border:none;border-radius:14px;padding:11px 20px;font-family:var(--display);font-size:1.08rem;background:var(--teal);color:#fff}
+.btn:hover{filter:brightness(1.07)}
+.btn.alt{background:var(--surface-2);color:var(--fg)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+/* supplies */
+.supply-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.supply-layout{grid-template-columns:1fr}}
+.supply-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.supply{background:var(--paper);border:2px solid var(--stage-line);border-radius:16px;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s,border-color .15s}
+.supply:hover{transform:translateY(-2px);border-color:var(--teal)}
+.supply svg{height:78px;width:100%;max-width:112px}
+.supply .nm{font-family:var(--display);font-size:.98rem;color:#7b8f99;line-height:1.2;text-align:center;min-height:2.4em;display:grid;place-items:center}
+.supply.seen .nm{color:#0b6f80}
+.supply.active{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.detail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;min-height:300px;justify-content:center}
+.detail .big{background:var(--paper);border-radius:16px;width:100%;display:grid;place-items:center;padding:16px;border:1px solid var(--stage-line)}
+.detail .big svg{height:170px;width:100%;max-width:230px}
+.detail h3{font-size:1.8rem;color:var(--teal-ink)}
+.detail p{margin:0;max-width:34ch}
+.detail .use{font-size:.92rem;color:var(--muted)}
+.progress{font-family:var(--display);color:var(--teal-ink)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.92);opacity:.4}100%{transform:none;opacity:1}}
+
+/* prediction */
+.pred-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.pred-grid{grid-template-columns:1fr}}
+.pcard{position:relative;border-radius:16px;overflow:hidden;background:var(--paper);line-height:0}
+.pcard img{width:100%;height:auto;display:block}
+.check{position:absolute;border:3px solid #8aa0ab;border-radius:6px;background:#fff;display:grid;place-items:center;padding:0;line-height:1}
+.check:hover{border-color:var(--teal)}
+.check svg{width:80%;height:80%;opacity:0;transform:scale(.6);transition:.15s}
+.check[aria-pressed="true"]{border-color:var(--bad)}
+.check[aria-pressed="true"] svg{opacity:1;transform:none}
+.hint{font-size:.92rem;color:var(--muted)}
+
+/* lab */
+.cardtabs{display:flex;gap:8px;flex-wrap:wrap}
+.cardtabs button{font-family:var(--display);font-size:1.3rem;width:62px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface);position:relative}
+.cardtabs button[aria-selected="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cardtabs button:disabled{opacity:.4;cursor:not-allowed}
+.cardtabs .mark{position:absolute;top:-9px;right:-14px;padding:0 6px;height:20px;border-radius:999px;font-size:.75rem;display:grid;place-items:center;color:#fff;font-family:var(--body)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;align-items:start}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+.ref{display:flex;flex-direction:column;gap:10px}
+.ref figure{margin:0;background:var(--paper);border-radius:14px;overflow:hidden;line-height:0;border:1px solid var(--stage-line)}
+.ref figure img{width:100%;height:auto}
+.ref figcaption{line-height:1.4;font-size:.85rem;color:#566c78;padding:6px 10px;background:var(--paper)}
+.howto{margin:0;padding-left:1.2em;font-size:.95rem;display:flex;flex-direction:column;gap:4px}
+.stagebox{display:flex;flex-direction:column;gap:10px;min-width:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:none;background:var(--surface);padding:7px 12px;font-size:.92rem;display:flex;align-items:center;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--surface-2);font-weight:700}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid rgba(0,0,0,.25)}
+.tool{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-size:.92rem}
+.tool:hover{border-color:var(--teal)}
+.tool.switch{font-family:var(--display);font-size:1.05rem;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.stage{background:var(--stage);border:2px solid var(--stage-line);border-radius:18px;overflow:hidden;line-height:0;touch-action:none}
+.stage svg{width:100%;height:auto;display:block;user-select:none}
+.status{border-radius:14px;padding:10px 14px;background:var(--surface-2);font-size:.98rem;min-height:3em}
+.status b{font-family:var(--display);font-weight:400}
+.term{cursor:pointer}
+.term .ring{fill:rgba(21,151,173,.08);stroke:#1597ad;stroke-width:2.5;stroke-dasharray:5 4}
+.term:hover .ring{fill:rgba(21,151,173,.22)}
+.term.sel .ring{fill:rgba(255,197,49,.45);stroke:#e0a400;stroke-dasharray:none;stroke-width:3.5}
+.wire{cursor:pointer}
+.wire:hover .w-main{stroke-width:9}
+.lever{cursor:pointer}
+.handle{cursor:grab}
+.cellgrab{cursor:grab}
+svg.grabbing,svg.grabbing *{cursor:grabbing!important}
+.term .ring{opacity:.55}
+.term.live .ring{opacity:1}
+.term.hot .ring{opacity:1;fill:rgba(31,138,76,.3);stroke:#1f8a4c;stroke-dasharray:none;stroke-width:4}
+.term.hint .ring{opacity:1;stroke:#e0a400;stroke-width:4;fill:rgba(255,197,49,.4);animation:blink .7s ease-in-out infinite}
+@keyframes blink{50%{fill:rgba(255,197,49,.05)}}
+.pulse{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+.tool.switch.pulse{box-shadow:0 0 0 4px var(--glow)}
+.glow{animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.75}}
+.result{border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;border:2px solid}
+.result.on{background:var(--glow-soft);border-color:var(--glow)}
+.result.off{background:var(--surface-2);border-color:var(--line)}
+.result h3{font-size:1.45rem}
+.result p{margin:0}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.88rem;font-weight:700}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.safety{display:flex;gap:10px;align-items:flex-start;border:2px dashed var(--bad);border-radius:14px;padding:10px 14px;font-size:.92rem}
+.safety strong{font-family:var(--display);font-weight:400;color:#fff;background:var(--bad);border-radius:8px;padding:0 8px;flex:none}
+
+/* quiz */
+.qblock{display:flex;flex-direction:column;gap:12px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 16px;font-size:1rem}
+.choice:hover{border-color:var(--teal)}
+.choice[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:700}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:not-allowed;opacity:.5}
+.sentence{font-size:1.06rem;line-height:2.2}
+.blank{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle;padding:2px 6px;border-bottom:2px dotted var(--muted)}
+.blank .choice{padding:3px 10px;font-size:.95rem}
+.fb{border-radius:12px;padding:10px 14px;font-size:.96rem}
+.fb.ok{background:var(--ok-soft);color:var(--fg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--fg);border-left:5px solid var(--bad)}
+.ox{font-family:var(--display);font-size:1.4rem;margin-right:6px}
+.ox.o{color:var(--ok)} .ox.x{color:var(--bad)}
+table.cmp{border-collapse:collapse;width:100%;font-size:.98rem}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+table.cmp th{background:var(--surface-2);font-weight:700}
+.tablewrap{overflow-x:auto}
+
+/* materials */
+.mat-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:start}
+@media (max-width:860px){.mat-layout{grid-template-columns:1fr}}
+.rodpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rodbtn{background:var(--paper);border:2px solid var(--stage-line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rodbtn svg{height:56px;width:100%;max-width:84px}
+.rodbtn span{font-family:var(--display);font-size:.95rem;color:#1b2a33}
+.rodbtn[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.rodbtn .tested{font-family:var(--body);font-size:.75rem;color:#1f8a4c}
+.rod-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.rod-panels{grid-template-columns:1fr}}
+.rp{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.rp .ph{position:relative;line-height:0;background:var(--paper)}
+.rp .ph img{width:100%;height:auto}
+.rp .label{position:absolute;left:10px;top:10px;line-height:1.2;font-family:var(--display);font-size:1.15rem;padding:5px 12px;border-radius:10px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.rp .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.rp .body .choices{gap:6px}
+.rp .body .choice{padding:5px 10px;font-size:.92rem}
+.rp .lockmsg{font-size:.82rem;color:var(--muted)}
+
+/* summary */
+textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:#1b2a33;font:inherit;padding:12px 14px 12px 42px;resize:vertical;background-image:linear-gradient(transparent 31px,#dfe7eb 32px);background-size:100% 32px;line-height:32px;background-attachment:local}
+.notewrap{position:relative}
+.notewrap svg{position:absolute;left:12px;top:12px;width:20px;height:20px}
+.selfeval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.selfeval{grid-template-columns:1fr}}
+.se{background:var(--glow-soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.se .k{font-size:.78rem;font-weight:700;background:var(--surface);border-radius:999px;padding:1px 9px;align-self:flex-start;color:var(--muted)}
+.faces{display:flex;gap:8px}
+.face{background:var(--surface);border:2px solid transparent;border-radius:12px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;font-size:.75rem;gap:2px}
+.face svg{width:34px;height:34px}
+.face[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.scoreboard{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.score{font-family:var(--display);font-size:2.4rem;color:var(--teal-ink);font-variant-numeric:tabular-nums;line-height:1}
+.model{border-left:5px solid var(--teal);background:var(--teal-soft);border-radius:0 12px 12px 0;padding:10px 14px}
+@media (prefers-reduced-motion:reduce){*:not(.spin):not(.wave):not(.glow){animation:none!important;transition:none!important}}
+</style>
+<style>
+.cardtabs.setups button{width:auto;padding:0 16px;font-size:1.1rem}
+.cardtabs .tick{color:var(--ok);font-family:var(--body)}
+.cardtabs.setups button[aria-selected="true"] .tick{color:#fff}
+.q.sub{margin-left:38px;font-size:1rem}
+.tip{font-size:.92rem;line-height:1.55;padding:12px 14px}
+.tip b{font-family:var(--display);font-weight:400;color:var(--teal-ink)}
+.nextbar{background:var(--ok-soft);border-radius:14px;padding:10px 14px}
+.spin{animation:spin linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{animation:wave .75s ease-out infinite}
+@keyframes wave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.cmpgrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:start}
+.cmpgrid:not(:has(.cmpmid)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){.cmpgrid,.cmpgrid:not(:has(.cmpmid)){grid-template-columns:1fr}.cmpmid{display:none}}
+.cmpcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cmphead{font-family:var(--display);text-align:center;padding:6px 10px;border-radius:12px 12px 0 0;color:#1b2a33}
+.cmphead.one{background:#d6ebf7}.cmphead.two{background:#dcefd2}
+.cmpimg{line-height:0;border-radius:0 0 12px 12px;overflow:hidden;background:var(--paper);margin-top:-8px}
+.cmpimg img{width:100%;height:auto;aspect-ratio:1.42;object-fit:cover;display:block}
+.cmpres{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface-2);border-radius:12px;padding:8px 12px}
+.mini{width:84px;height:auto;flex:none}
+.note{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted)}
+.note input{font:inherit;font-size:1rem;color:#1b2a33;background:var(--paper);border:none;border-bottom:2px dotted var(--muted);padding:6px 4px}
+.note input:focus-visible{outline:3px solid var(--glow)}
+.symrow{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.symlabel{font-family:var(--display);font-size:1.05rem}
+.symcircle{width:72px;height:72px;border-radius:50%;border:5px solid #9fd6e4;display:grid;place-items:center;font-family:var(--display);font-size:2.2rem;color:var(--teal-ink);background:var(--surface)}
+.symcircle.right{border-color:var(--ok);color:var(--ok)}.symcircle.wrong{border-color:var(--bad);color:var(--bad)}
+.choice.sym{font-size:1.6rem;font-family:var(--display);width:64px;padding:4px 0}
+#cmpBulb,#cmpMotor,#cmpBuzz{display:flex;flex-direction:column;gap:16px}
+</style>
+</head>
+<body>
+<style>
+.meter{display:flex;align-items:center;gap:10px;flex:1;min-width:200px;font-size:.92rem;color:var(--muted)}
+.meter .bar{flex:1;height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c0662f,#f0aa78);transition:width .25s}
+#mkStage svg{cursor:grab}#mkStage svg:active{cursor:grabbing}
+.popup{animation:popup .9s ease-out forwards}
+@keyframes popup{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+.flake{animation:flake .75s ease-in forwards}
+@keyframes flake{to{transform:translate(var(--dx),38px);opacity:0}}
+.iring{transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.iring.stuck{transition:transform .14s ease-out}
+.nomotion .iring{transition:none!important}
+.emgrab{cursor:grab}
+.hot{animation:pulse 1s ease-in-out infinite}
+.warn{border-radius:14px;padding:10px 14px;background:var(--bad-soft);border-left:5px solid var(--bad);font-size:.96rem}
+.cntrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cntrow label{display:flex;align-items:center;gap:8px;font-size:1.02rem}
+.cntrow input{width:84px;font:inherit;font-size:1.2rem;text-align:center;padding:6px;border:none;border-bottom:2px dotted var(--muted);background:var(--paper);color:#1b2a33}
+.cntrow input:disabled{opacity:.5}
+.cntfb{font-size:.88rem;color:var(--muted)}.cntfb.ok{color:var(--ok);font-weight:700}.cntfb.bad{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion:reduce){.iring{transition:none}}
+@media (max-width:640px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.phase{font-family:var(--display);font-size:.98rem;padding:4px 12px;border-radius:999px;background:#d6ebf7;color:#1b2a33}
+.phase.after{background:#dcefd2}
+.compass{cursor:grab}.compass .cpnear{opacity:0}.compass.near .cpnear{opacity:1}
+.stktray{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stkbtn{width:64px;height:64px;border-radius:50%;border:3px solid transparent;background:var(--surface);padding:2px}
+.stkbtn[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
+.stk{width:100%;height:100%;display:block}
+.rec{border:2px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.rechead{font-family:var(--display);align-self:flex-start;background:#d6ebf7;color:#1b2a33;padding:3px 14px;border-radius:10px}
+.rec.post .rechead{background:#dcefd2}
+.recrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.slot{width:86px;height:86px;border-radius:50%;border:2px dashed #9aa6ae;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(154,166,174,.18) 6px 8px);display:grid;place-items:center;padding:4px;font-size:.72rem;color:var(--muted);line-height:1.25}
+.slot:disabled{opacity:.5;cursor:not-allowed}
+.slot .stk{width:76px;height:76px}
+.slot.right{border:3px solid var(--ok)}.slot.wrong{border:3px solid var(--bad)}
+.recmid{display:flex;flex-direction:column;gap:6px;min-width:0}
+.emmini{width:100%;height:auto;overflow:visible}
+.poles{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.polebox{display:flex;align-items:center;gap:4px;background:#dcefd2;border-radius:10px;padding:4px 8px}
+.polebox .choice{padding:2px 10px;font-family:var(--display);font-size:1.05rem}
+.polebox span{font-size:.92rem;color:#1b2a33}
+.rec.view .slot{width:64px;height:64px}.rec.view .slot .stk{width:56px;height:56px}
+.rec.view .polebox b{font-family:var(--display);font-weight:400;font-size:1.2rem;min-width:1em;text-align:center;color:#1b2a33}
+@media (max-width:520px){.slot{width:64px;height:64px;font-size:.62rem}.slot .stk{width:56px;height:56px}}
+.recgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.recgrid{grid-template-columns:1fr}}
+.report{border:2px solid #9fd6e4;border-radius:18px;overflow:hidden;background:var(--surface)}
+.rephead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(90deg,#cfe9f1,#e7f4f8);padding:10px 16px}
+.reptitle{font-family:var(--display);font-size:1.5rem;color:#0b6f80}
+.repname{display:flex;gap:10px;flex-wrap:wrap;font-size:.95rem;color:#1b2a33}
+.repname input{font:inherit;width:3.2em;border:none;border-bottom:2px solid #7fb6c4;background:transparent;color:#1b2a33;text-align:center}
+.repname input#rep_name{width:6.5em}
+.reptable{width:100%;border-collapse:collapse;font-size:.98rem}
+.reptable th{background:var(--surface-2);font-weight:700;padding:10px;border:1px solid var(--line);width:5.5em;font-size:.95rem}
+.reptable td{border:1px solid var(--line);padding:10px 12px;vertical-align:top}
+.reptable textarea{min-height:110px}
+.repsec{font-weight:700;margin:4px 0 8px;display:flex;gap:8px;align-items:center}
+.repn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:.8rem}
+#repResult{display:flex;flex-direction:column;gap:8px}
+
+</style>
+<div class="wrap">
+  <header class="top">
+    <div class="badge">탐구<br>활동</div>
+    <div class="top-text">
+      <div class="kicker">3. 전기의 이용 · 3 전자석의 성질이 궁금해!</div>
+      <h1>전자석의 성질을 영구 자석의 성질과 비교하여 탐색하기</h1>
+    </div>
+    <div class="top-meta">
+      <span class="pill">『과학』 64~66쪽</span>
+      <button class="ghost" id="muteBtn" type="button" aria-pressed="false">소리 끄기</button>
+      <button class="ghost" id="resetBtn" type="button">처음부터 다시</button>
+    </div>
+  </header>
+  <div class="panel" id="resetConfirm" hidden style="margin-bottom:16px">
+    <div class="row-end"><span>지금까지 한 실험과 답을 모두 지울까요?</span>
+      <span style="display:flex;gap:8px"><button class="btn alt" id="resetNo" type="button">아니요</button><button class="btn" id="resetYes" type="button" style="background:var(--bad)">모두 지우기</button></span></div>
+  </div>
+  <nav class="steps" id="steps" aria-label="활동 단계"></nav>
+  <main id="scenes">
+  <section class="scene" data-scene="0">
+    <div class="scene-head">
+      <span class="tag">준비물</span>
+      <h2>오늘 쓸 준비물을 하나씩 눌러 보세요</h2>
+      <p class="lead">그림을 누르면 준비물의 이름과 하는 일을 알 수 있어요. 13가지를 모두 알아보면 실험을 시작해요.</p>
+    </div>
+    <div class="supply-layout">
+      <div class="supply-grid" id="supplyGrid"></div>
+      <div class="panel detail" id="supplyDetail" aria-live="polite"></div>
+    </div>
+    <div class="row-end"><span class="progress" id="supplyProgress"></span><button class="btn" type="button" data-go="1">전자석 만들기 →</button></div>
+  </section>
+
+  <section class="scene" data-scene="1" hidden>
+    <div class="scene-head">
+      <span class="tag">실험해요 1 · 전자석 만들기</span>
+      <p class="q"><span class="num">1</span><span>둥근 머리 볼트와 에나멜선을 이용해 전자석을 만들어 봅시다.</span></p>
+    </div>
+    <div class="row-end"><div class="cardtabs setups" id="mkTabs" role="tablist" aria-label="전자석 만들기 단계"></div><span class="hint">1 → 2 → 3 순서로 해요.</span></div>
+    <div class="lab">
+      <div class="ref">
+        <figure><img id="mkRef" alt="교과서 사진"><figcaption id="mkCap"></figcaption></figure>
+        <div class="panel tip" id="mkTip"></div>
+        <div class="safety"><strong>안전</strong><span>둥근 머리 볼트나 에나멜선의 날카로운 부분에 찔리지 않도록 조심합니다.</span></div>
+      </div>
+      <div class="stagebox">
+        <div class="toolbar"><div class="meter"><span id="mkMeterLabel"></span><div class="bar"><i id="mkBar"></i></div></div><button class="tool" type="button" id="mkRedo">이 단계 다시 하기</button></div>
+        <div class="stage" id="mkStage"></div>
+        <div class="status" id="mkStatus" aria-live="polite"></div>
+        <div class="nextbar row-end" id="mkNext" hidden></div>
+      </div>
+    </div>
+    <div class="row-end"><button class="btn alt" type="button" data-go="0">← 준비물</button><button class="btn" type="button" data-go="2">회로에 연결하기 →</button></div>
+  </section>
+
+  <section class="scene" data-scene="2" hidden>
+    <div class="scene-head"><span class="tag">실험해요 1 · 전자석을 전기 회로에 연결하기</span><p class="q"><span class="num">2</span><span>전자석을 전기 회로에 연결해 봅시다.</span></p></div>
+    
+    <div class="lab">
+      <div class="ref"><figure><img src="data:image/jpeg;base64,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" alt="교과서 사진: 전자석을 전기 회로에 연결한 모습"><figcaption>교과서 사진 · 전자석을 전기 회로에 연결한 모습</figcaption></figure>
+        <div class="panel"><ol class="howto">
+          <li>‘전선 놓는 곳’의 집게를 <b>끌어서</b> 점선 동그라미에 놓아 연결해요.</li>
+          <li>전자석 쪽 집게는 <b>코팅을 벗긴 끝부분</b>에 물려요.</li>
+          <li><b>전자석(볼트 부분)을 끌면</b> 손으로 들고 옮길 수 있어요.</li>
+          <li>스위치를 닫기 전과 닫은 뒤에 전자석의 끝부분을 둥근 철 고리에 가까이 가져가 봐요.</li></ol></div>
+        <div class="panel tip"><b>실험하는 동안</b><br>코팅된 부분을 벗긴 에나멜선의 끝부분을 전기 회로에 연결합니다.</div>
+        <div class="safety"><strong>안전</strong><span>젖은 손으로 실험하지 않습니다. 둥근 머리 볼트나 에나멜선의 날카로운 부분에 찔리지 않도록 조심합니다.</span></div></div>
+      <div class="stagebox">
+        <div class="toolbar">
+          <button class="tool" type="button" id="hint_c1">힌트 보기</button>
+          <button class="tool" type="button" id="reset_c1">처음 상태로</button>
+          <button class="tool switch" type="button" id="sw_c1">스위치 닫기</button>
+        </div>
+        <div class="stage" id="stage_c1"></div>
+        <div class="warn" id="warn_c1" hidden><b>앗, 뜨거워요!</b> 스위치를 오래 닫고 있으면 전자석이 뜨거워져요. 실험을 마쳤으면 스위치를 열어 주세요.</div>
+        <div class="status" id="status_c1" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="panel qblock">
+      <p class="q"><span class="num">3</span><span>전자석의 끝부분을 둥근 철 고리에 가까이 하고, 스위치를 닫기 전과 닫은 뒤의 변화를 비교하여 표시해 봅시다.</span></p>
+      <div id="q1Body"></div>
+      <div class="row-end"><span class="hint" id="q1Lock"></span><button class="btn" type="button" id="q1Grade">채점하기</button></div>
+      <div id="q1Fb"></div>
+    </div><div class="row-end"><button class="btn alt" type="button" data-go="1">← 전자석 만들기</button><button class="btn" type="button" data-go="3">전지 개수 실험 →</button></div>
+  </section>
+
+  <section class="scene" data-scene="3" hidden>
+    <div class="scene-head"><span class="tag">실험해요 2 · 전자석의 성질 알아보기</span><p class="q"><span class="num">1</span><span>전자석에 연결한 전지의 개수를 달리하며 스위치를 닫은 뒤 전자석의 끝부분을 둥근 철 고리에 가까이 해 봅시다.</span></p></div>
+    <div class="row-end"><div class="cardtabs setups" id="tabs3" role="tablist" aria-label="전지 개수 고르기"></div><span class="hint">전지 한 개 → 전지 두 개 순서로 실험해요. 실제 실험에서는 붙는 개수가 조금 다를 수 있어요.</span></div>
+    <div class="lab">
+      <div class="ref"><figure><img id="ref3" alt="교과서 사진"><figcaption id="cap3"></figcaption></figure>
+        <div class="panel tip"><b>실험하는 동안</b><br>전지 두 개를 직렬연결할 때는 한 전지의 (+)극을 다른 전지의 (−)극에 연결합니다.</div>
+        <div class="safety"><strong>안전</strong><span>스위치를 오래 닫고 있으면 전자석이 뜨거워지므로 스위치는 필요할 때만 닫습니다.</span></div></div>
+      <div class="stagebox">
+        <div class="toolbar">
+          <button class="tool" type="button" id="hint_c2">힌트 보기</button>
+          <button class="tool" type="button" id="reset_c2">처음 상태로</button>
+          <button class="tool switch" type="button" id="sw_c2">스위치 닫기</button>
+        </div>
+        <div class="stage" id="stage_c2"></div>
+        <div class="warn" id="warn_c2" hidden><b>앗, 뜨거워요!</b> 스위치를 오래 닫고 있으면 전자석이 뜨거워져요. 실험을 마쳤으면 스위치를 열어 주세요.</div>
+        <div class="status" id="status_c2" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="panel qblock">
+      <p class="q sub"><span class="num">1</span><span>전자석에 전지 한 개를 연결했을 때 전자석의 한쪽 끝부분에 붙는 둥근 철 고리의 개수를 세어 써 봅시다.</span></p>
+      <p class="q sub"><span class="num">2</span><span>전자석에 전지 두 개를 직렬연결했을 때 전자석의 한쪽 끝부분에 붙는 둥근 철 고리의 개수를 세어 써 봅시다.</span></p>
+      <div class="cntrow">
+        <label for="cnt1">• 전지 한 개: <input type="number" id="cnt1" min="0" max="30" inputmode="numeric"> 개</label><span class="cntfb" id="cntFb1"></span>
+        <label for="cnt2">• 전지 두 개(직렬): <input type="number" id="cnt2" min="0" max="30" inputmode="numeric"> 개</label><span class="cntfb" id="cntFb2"></span>
+      </div>
+      <p class="q" style="margin-top:6px"><span class="num">2</span><span>이 실험으로 알게 된 전자석의 성질을 써 봅시다.</span></p>
+      <div class="sentence">• 전자석은 직렬연결한 전지의 개수가 많을수록 ( <span class="blank" id="q2Choices"></span> )</div>
+      <div class="row-end"><span class="hint">두 실험을 마치고 개수를 쓴 뒤 채점해요.</span><button class="btn" type="button" id="q2Grade">채점하기</button></div>
+      <div id="q2Fb"></div>
+    </div><div class="row-end"><button class="btn alt" type="button" data-go="2">← 회로·철 고리</button><button class="btn" type="button" data-go="4">나침반 실험 →</button></div>
+  </section>
+
+  <section class="scene" data-scene="4" hidden>
+    <div class="scene-head"><span class="tag">실험해요 2 · 나침반으로 전자석의 극 알아보기</span><p class="q"><span class="num">3</span><span>전자석의 양쪽 끝에 나침반을 놓습니다.</span></p><p class="q"><span class="num">4</span><span>전자석에 연결한 전지의 방향을 바꾸며 스위치를 닫은 뒤 나침반 바늘의 움직임을 관찰해 봅시다.</span></p></div>
+    
+    <div class="lab">
+      <div class="ref"><div class="panel tip"><b>실험하는 동안</b><br>나침반 바늘의 움직임이 완전히 멈춘 뒤에 나침반 바늘의 모습을 관찰합니다.</div>
+        <div class="panel"><ol class="howto">
+          <li>실험해요 2에서 만든 전기 회로(전지 한 개)를 그대로 써요.</li>
+          <li><b>③</b> 나침반 두 개를 끌어서 전자석의 양쪽 끝에 놓아요.</li>
+          <li><b>④</b> 스위치를 닫고, 바늘이 멈추면 붙임딱지를 붙이고 극을 골라요.</li>
+          <li>스위치를 열고 <b>전지를 톡 눌러 방향을 바꾼 뒤</b> 다시 관찰해요.</li></ol></div>
+        <div class="panel tip"><b>알아 두기</b><br>나침반 바늘의 빨간 쪽은 N극이에요. N극은 자석의 S극에 끌려가요.</div>
+        <div class="safety"><strong>안전</strong><span>스위치를 오래 닫고 있으면 전자석이 뜨거워지므로 스위치는 필요할 때만 닫습니다.</span></div></div>
+      <div class="stagebox">
+        <div class="toolbar">
+          <button class="tool" type="button" id="hint_c3">힌트 보기</button>
+          <button class="tool" type="button" id="reset_c3">처음 상태로</button>
+          <button class="tool" type="button" id="flip_c3">전지 방향 바꾸기</button>
+          <span class="phase" id="phase_c3"></span>
+          <button class="tool switch" type="button" id="sw_c3">스위치 닫기</button>
+        </div>
+        <div class="stage" id="stage_c3"></div>
+        <div class="warn" id="warn_c3" hidden><b>앗, 뜨거워요!</b> 스위치를 오래 닫고 있으면 전자석이 뜨거워져요. 실험을 마쳤으면 스위치를 열어 주세요.</div>
+        <div class="status" id="status_c3" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="panel qblock">
+      <p class="q sub"><span class="num">1</span><span>나침반 바늘이 가리키는 방향을 관찰해 나침반 붙임딱지를 붙이고 전자석의 극을 써 봅시다.</span></p>
+      <p class="q sub"><span class="num">2</span><span>전지의 방향을 바꾸고 나침반 바늘이 가리키는 방향을 관찰해 나침반 붙임딱지를 붙이고 전자석의 극을 써 봅시다.</span></p>
+      <div class="stktray"><span class="hint">나침반 붙임딱지 (골라서 동그라미를 눌러 붙여요 · 붙인 것을 다시 누르면 떨어져요)</span><div class="stktray" id="stkTray"></div></div>
+      <div class="recgrid"><div id="recPre"></div><div id="recPost"></div></div>
+      <p class="q" style="margin-top:6px"><span class="num">5</span><span>이 실험으로 알게 된 전자석의 성질을 써 봅시다.</span></p>
+      <div class="sentence">• 전자석은 연결한 전지의 방향을 반대로 바꾸면 ( <span class="blank" id="q3Choices"></span> )</div>
+      <div class="row-end"><span class="hint">두 경우를 모두 관찰하고 채운 뒤 채점해요.</span><button class="btn" type="button" id="q3Grade">채점하기</button></div>
+      <div id="q3Fb"></div>
+    </div><div class="row-end"><button class="btn alt" type="button" data-go="3">← 전지 개수 실험</button><button class="btn" type="button" data-go="5">정리해요 →</button></div>
+  </section>
+  <section class="scene" data-scene="5" hidden>
+    <div class="scene-head">
+      <span class="tag">정리해요</span>
+      <p class="q"><span class="num">●</span><span>전자석의 성질을 영구 자석의 성질과 비교해 써 봅시다.</span></p>
+    </div>
+    <div class="panel qblock"><h3 style="font-size:1.2rem">내 실험 결과 모아 보기</h3><div class="tablewrap"><table class="cmp" id="sumTable"></table></div>
+      <p class="hint" style="margin:0">영구 자석은 막대자석처럼 항상 자석의 성질을 지니고 있는 자석이에요.</p></div>
+    <div class="notewrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="#7b8f99" stroke-width="2" stroke-linejoin="round"/></svg>
+      <textarea id="summary" aria-label="정리해요 답 쓰기" placeholder="공통점: …&#10;차이점: …"></textarea>
+    </div>
+    <div class="row-end"><span class="hint">다 썼으면 예시 답과 비교해 보세요.</span><button class="btn" type="button" id="sumCheck">예시 답과 비교하기</button></div>
+    <div id="sumFb"></div>
+    <div class="row-end"><button class="btn alt" type="button" data-go="4">← 나침반 실험</button><button class="btn" type="button" data-go="6">탐구 보고서 쓰기 →</button></div>
+  </section>
+  <section class="scene" data-scene="6" hidden>
+    <div class="scene-head">
+      <span class="tag">탐구 보고서</span>
+      <p class="lead">탐구 보고서 작성하는 방법은 『과학』 107쪽을 참고합니다. 탐구 결과는 앞에서 쓴 답으로 채워져요.</p>
+    </div>
+    <div class="report">
+      <div class="rephead"><span class="reptitle">탐구 보고서</span>
+        <span class="repname"><label><input id="rep_ban" inputmode="numeric" aria-label="반"> 반</label><label><input id="rep_bun" inputmode="numeric" aria-label="번"> 번</label><label>이름: <input id="rep_name" aria-label="이름"></label></span></div>
+      <div class="tablewrap"><table class="reptable">
+        <tr><th colspan="2" scope="row">탐구 주제</th><td>전자석의 성질 알아보기</td></tr>
+        <tr><th rowspan="2" scope="rowgroup">탐구<br>계획</th><th scope="row">준비물</th><td>둥근 머리 볼트(철 막대), 에나멜선, 종이, 셀로판테이프, 전지 2개, 전지 끼우개 2개, 집게 달린 전선 여러 개, 스위치, 사포, 둥근 철 고리 여러 개, 나침반 2개, 면장갑</td></tr>
+        <tr><th scope="row">탐구<br>과정</th><td><textarea id="rep_proc" aria-label="탐구 과정" placeholder="① 둥근 머리 볼트에 종이를 감고 … &#10;② …"></textarea></td></tr>
+        <tr><th colspan="2" scope="row">탐구 결과</th><td id="repResult"></td></tr>
+        <tr><th colspan="2" scope="row">알게 된 점</th><td><textarea id="rep_learn" aria-label="알게 된 점" placeholder="전자석은 …"></textarea></td></tr>
+      </table></div>
+    </div>
+    <div class="scene-head" style="margin-top:8px"><span class="tag" style="background:var(--glow);color:#1b2a33">스스로 평가하기</span></div>
+    <div class="selfeval" id="selfEval"></div>
+    <div class="panel qblock"><h3 style="font-size:1.3rem">나의 탐구 기록</h3><div class="scoreboard" id="scoreBoard"></div></div>
+    <div class="row-end"><button class="btn alt" type="button" data-go="5">← 정리해요</button><button class="btn alt" type="button" data-go="0">처음 화면으로</button></div>
+  </section>
+  </main>
+</div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={red:{fill:'#d8343a',stroke:'#8f1d21'},black:{fill:'#2a2c30',stroke:'#050607'}};
+/* ================= 준비물 그림 (직접 그린 SVG) ================= */
+let UID=0;
+function art(id){
+  const u='a'+(++UID);
+  const metal=`<linearGradient id="${u}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#aeb7be"/><stop offset="1" stop-color="#7d878e"/></linearGradient>`;
+  const S=(vb,body,defs)=>`<svg viewBox="${vb}" aria-hidden="true"><defs>${metal}${defs||''}</defs>${body}</svg>`;
+  switch(id){
+  case 'card': return S('0 0 140 110',`
+    <rect x="12" y="14" width="116" height="82" rx="6" fill="#fff" stroke="#9fb0ba" stroke-width="2"/>
+    <rect x="18" y="20" width="104" height="70" rx="3" fill="#f3f8fa"/>
+    <rect x="26" y="30" width="34" height="12" rx="3" fill="#2f63d6"/>
+    <path d="M90 34 h18 v10 h-18z" fill="#e7ebee" stroke="#9aa4ab"/><path d="M96 44 l10 -16" stroke="#9aa4ab" stroke-width="3" stroke-linecap="round"/>
+    <rect x="56" y="70" width="30" height="10" rx="2" fill="#e7ebee" stroke="#9aa4ab"/><circle cx="71" cy="66" r="6" fill="#fff6c8" stroke="#c9a227"/>
+    <path d="M26 40 C18 60 30 76 56 75" fill="none" stroke="#d8343a" stroke-width="2.5"/>
+    <path d="M60 36 C75 34 80 36 90 38" fill="none" stroke="#26282b" stroke-width="2.5"/>
+    <path d="M86 75 C112 76 118 60 108 44" fill="none" stroke="#26282b" stroke-width="2.5"/>`);
+  case 'battery': return S('0 0 140 110',`
+    <rect x="62" y="6" width="16" height="8" rx="2" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <rect x="50" y="12" width="40" height="88" rx="7" fill="url(#${u}c)" stroke="#5f6a72" stroke-width="1.5"/>
+    <rect x="50" y="12" width="40" height="34" rx="7" fill="#2b2f36"/>
+    <rect x="50" y="38" width="40" height="8" fill="#2b2f36"/>
+    <text x="70" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd23f" font-family="sans-serif">1.5V</text>
+    <text x="104" y="22" font-size="18" font-weight="700" fill="#c8373d" font-family="sans-serif">+</text>
+    <text x="104" y="100" font-size="20" font-weight="700" fill="#2c5cc9" font-family="sans-serif">−</text>`,
+    `<linearGradient id="${u}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e979e"/><stop offset=".35" stop-color="#f2f4f6"/><stop offset="1" stop-color="#8e979e"/></linearGradient>`);
+  case 'holder': return S('0 0 140 110',`
+    <g transform="rotate(-18 70 55)">
+    <rect x="14" y="36" width="112" height="40" rx="7" fill="#2f63d6" stroke="#173d8f" stroke-width="2"/>
+    <rect x="26" y="44" width="88" height="24" rx="10" fill="#1d47a6"/>
+    <path d="M28 48 q4 8 0 16 M33 48 q4 8 0 16" fill="none" stroke="#c9d0d5" stroke-width="2"/>
+    <rect x="6" y="44" width="10" height="24" rx="2" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <rect x="124" y="44" width="10" height="24" rx="2" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <rect x="18" y="38" width="104" height="5" rx="2" fill="#5f8cf0" opacity=".7"/></g>`);
+  case 'bulb': return S('0 0 140 110',`
+    <circle cx="70" cy="38" r="28" fill="url(#${u}g)" stroke="#9aa6ae" stroke-width="2"/>
+    <path d="M62 64 L64 40 Q70 28 76 40 L78 64" fill="none" stroke="#6f7a82" stroke-width="2"/>
+    <path d="M65 36 q5 -6 10 0" fill="none" stroke="#e08a00" stroke-width="2"/>
+    <ellipse cx="60" cy="26" rx="6" ry="10" fill="#fff" opacity=".8"/>
+    <rect x="56" y="62" width="28" height="26" rx="3" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <path d="M56 68 h28 M56 75 h28 M56 82 h28" stroke="#7b858c" stroke-width="1.6"/>
+    <path d="M62 88 h16 l-4 8 h-8z" fill="#3a3f45"/><circle cx="70" cy="99" r="3" fill="#8e979e"/>`,
+    `<radialGradient id="${u}g" cx=".38" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#e8eef2"/><stop offset="1" stop-color="#c7d0d6"/></radialGradient>`);
+  case 'bulbholder': return S('0 0 140 110',`
+    <rect x="12" y="52" width="116" height="40" rx="7" fill="#f4f6f8" stroke="#a9b5bd" stroke-width="2"/>
+    <rect x="12" y="84" width="116" height="8" rx="4" fill="#dfe5e9"/>
+    <rect x="22" y="30" width="12" height="40" rx="3" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <rect x="106" y="30" width="12" height="40" rx="3" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <ellipse cx="28" cy="30" rx="6" ry="2.5" fill="#e3e8ec" stroke="#6f7a82"/><ellipse cx="112" cy="30" rx="6" ry="2.5" fill="#e3e8ec" stroke="#6f7a82"/>
+    <path d="M34 62 H58 M82 62 H106" stroke="#9aa4ab" stroke-width="4"/>
+    <rect x="58" y="44" width="24" height="26" rx="4" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <ellipse cx="70" cy="45" rx="9" ry="3.5" fill="#4b525a"/>`);
+  case 'wires': return S('0 0 140 110',`
+    <path d="M30 30 C-4 60 30 104 66 86 C96 70 70 34 46 28" fill="none" stroke="#26282b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M60 22 C30 50 60 100 96 84 C128 68 108 30 82 22" fill="none" stroke="#d8343a" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(30 30) rotate(-130)"><path d="M0 -5 Q10 -7 22 -4 L22 4 Q10 7 0 5Z" fill="#26282b"/><path d="M-6 -3 L2 -4 M-6 3 L2 4" stroke="#8c969e" stroke-width="2"/></g>
+    <g transform="translate(46 28) rotate(-170)"><path d="M0 -5 Q10 -7 22 -4 L22 4 Q10 7 0 5Z" fill="#26282b"/><path d="M-6 -3 L2 -4 M-6 3 L2 4" stroke="#8c969e" stroke-width="2"/></g>
+    <g transform="translate(60 22) rotate(-120)"><path d="M0 -5 Q10 -7 22 -4 L22 4 Q10 7 0 5Z" fill="#d8343a"/><path d="M-6 -3 L2 -4 M-6 3 L2 4" stroke="#8c969e" stroke-width="2"/></g>
+    <g transform="translate(82 22) rotate(-160)"><path d="M0 -5 Q10 -7 22 -4 L22 4 Q10 7 0 5Z" fill="#d8343a"/><path d="M-6 -3 L2 -4 M-6 3 L2 4" stroke="#8c969e" stroke-width="2"/></g>`);
+  case 'switch': return S('0 0 140 110',`
+    <path d="M14 56 L118 44 Q128 44 128 54 L128 84 Q128 92 120 93 L18 100 Q10 100 10 92 L10 64 Q10 57 14 56Z" fill="#f4f6f8" stroke="#a9b5bd" stroke-width="2"/>
+    <path d="M30 74 v-22 q0 -6 6 -6 h6 v28z" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <rect x="94" y="70" width="14" height="14" rx="3" fill="url(#${u}m)" stroke="#6f7a82"/>
+    <path d="M101 77 L112 12" stroke="#aeb7bd" stroke-width="7" stroke-linecap="round"/>
+    <path d="M108 32 L112 12" stroke="#b7b4e8" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="101" cy="77" r="3" fill="#59636a"/>`);
+  case 'plastic': return S('0 0 140 110',rodArt('#f2c94c','#c99a10',`<path d="M30 70 L108 34" stroke="#fff3b0" stroke-width="3" stroke-dasharray="2 5" opacity=".9"/>`));
+  case 'rubber': return S('0 0 140 110',rodArt('#36383d','#111214',`<path d="M32 66 L106 32" stroke="#55585e" stroke-width="2"/>`));
+  case 'metal': return S('0 0 140 110',rodArt(`url(#${u}r)`,'#5e6a73',`<path d="M34 64 L104 32" stroke="#ffffff" stroke-width="3" opacity=".7"/>`),
+    `<linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".45" stop-color="#a3adb4"/><stop offset=".55" stop-color="#d7dcdf"/><stop offset="1" stop-color="#76818a"/></linearGradient>`);
+  case 'gloves': return S('0 0 140 110',`${gloveArt(48,58,-14)}${gloveArt(90,56,12)}`);
+  }
+  return '';
+}
+function rodArt(fill,stroke,extra){
+  return `<path d="M14 74 L104 22 L126 36 L36 88 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+   <path d="M36 88 L36 96 L126 44 L126 36 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
+   <path d="M14 74 L14 82 L36 96 L36 88 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" opacity=".65"/>${extra}`;
+}
+function gloveArt(x,y,a){
+  return `<g transform="translate(${x} ${y}) rotate(${a})" fill="#fbfcfd" stroke="#a7b2ba" stroke-width="1.8" stroke-linejoin="round">
+   <rect x="-17" y="20" width="34" height="26" rx="5"/>
+   <path d="M-17 22 L-20 -6 Q-20 -14 -13 -14 L-12 -26 Q-11 -34 -5 -33 L-4 -38 Q-2 -46 4 -44 L6 -38 Q10 -44 14 -38 L14 -26 Q20 -28 19 -18 L18 22 Z"/>
+   <path d="M-20 0 Q-34 -10 -30 -18 Q-26 -22 -18 -12"/>
+   <path d="M-12 -14 L-10 4 M-3 -32 L-2 2 M6 -38 L6 2 M14 -26 L12 4" fill="none" stroke-width="1.2"/>
+   <path d="M-17 30 H17 M-17 36 H17" fill="none" stroke-width="1" opacity=".6"/></g>`;
+}
+
+/* ================= drawing helpers ================= */
+function rot(d,deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [d[0]*c-d[1]*s,d[0]*s+d[1]*c];}
+function f(n){return Math.round(n*10)/10;}
+function norm(v){const l=Math.hypot(v[0],v[1])||1;return [v[0]/l,v[1]/l];}
+function clipSvg(p,d,color){const a=f(Math.atan2(d[1],d[0])*180/Math.PI),k=COL[color];
+  return `<g transform="translate(${f(p.x)} ${f(p.y)}) rotate(${a})"><path d="M-3 -3.5 L8 -7 M-3 3.5 L8 7" stroke="#8c969e" stroke-width="2.4" stroke-linecap="round"/><path d="M6 -7.5 Q20 -9 34 -5.5 L34 5.5 Q20 9 6 7.5 Z" fill="${k.fill}" stroke="${k.stroke}" stroke-width="1.4"/><path d="M12 -4 L28 -3" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/></g>`;}
+function wirePath(p,d1,q,d2){
+  const p0=[p.x+d1[0]*34,p.y+d1[1]*34],p3=[q.x+d2[0]*34,q.y+d2[1]*34];
+  const L=Math.hypot(p3[0]-p0[0],p3[1]-p0[1]),k=Math.min(170,40+L*.38);
+  const c1=[p0[0]+d1[0]*k,p0[1]+d1[1]*k],c2=[p3[0]+d2[0]*k,p3[1]+d2[1]*k];
+  return `M${f(p0[0])} ${f(p0[1])} C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p3[0])} ${f(p3[1])}`;}
+/* 장갑 낀 손: (x,y)에서 집게 몸통을 쥐고, 팔은 d 방향으로 뻗음 */
+function hand(x,y,d){
+  const a=f(Math.atan2(d[1],d[0])*180/Math.PI), flip=d[0]<0?-1:1;
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${a}) scale(1 ${flip})" fill="#fbfcfd" stroke="#9eabb4" stroke-width="2" stroke-linejoin="round" pointer-events="none">
+    <path d="M52 -26 L96 -30 L104 22 L56 30 Z"/>
+    <path d="M60 -26 L100 -29 M62 26 L102 20" fill="none" stroke-width="1.2" opacity=".6"/>
+    <path d="M-8 -16 Q-12 -26 -2 -28 L30 -30 Q48 -32 58 -22 L64 0 L60 26 Q50 34 30 32 L0 30 Q-12 30 -10 20 Z"/>
+    <path d="M-10 -8 Q-20 -6 -18 2 Q-16 8 -8 6 M-10 6 Q-20 8 -18 16 Q-15 22 -6 20" fill="#fbfcfd"/>
+    <path d="M14 -30 Q4 -44 -12 -40 Q-22 -36 -14 -28 Q-2 -24 10 -22" />
+    <path d="M6 30 L8 14 M18 31 L19 14 M30 32 L30 14" fill="none" stroke-width="1.3"/>
+  </g>`;
+}
+const DEFS=`<defs>
+ <linearGradient id="GCell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".45" stop-color="#c3cad0"/><stop offset="1" stop-color="#8e979e"/></linearGradient>
+ <linearGradient id="GMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".5" stop-color="#aab4bb"/><stop offset="1" stop-color="#7b858c"/></linearGradient>
+ <linearGradient id="GPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e8ec"/></linearGradient>
+ <linearGradient id="GHolder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f74e6"/><stop offset="1" stop-color="#1f4fb8"/></linearGradient>
+ <radialGradient id="GGlow"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd34a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc531" stop-opacity="0"/></radialGradient>
+ <radialGradient id="GBulbOn" cx=".45" cy=".4"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#fff2a0"/><stop offset="1" stop-color="#ffcc33"/></radialGradient>
+ <radialGradient id="GBulbOff" cx=".38" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e4eaee"/><stop offset="1" stop-color="#c3ccd2"/></radialGradient>
+ <linearGradient id="GRodMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8ecef"/><stop offset=".45" stop-color="#9ea8af"/><stop offset=".55" stop-color="#cfd5d9"/><stop offset="1" stop-color="#78838b"/></linearGradient>
+ <filter id="GShadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#33424c" flood-opacity=".22"/></filter>
+</defs>`;
+const pfx=(P,s)=>s.replace(/id="G/g,'id="'+P).replace(/url\(#G/g,'url(#'+P);
+function battery(x,y){
+  return `<g filter="url(#GShadow)"><rect x="${x}" y="${y}" width="220" height="64" rx="10" fill="url(#GHolder)" stroke="#173d8f" stroke-width="2"/>
+  <rect x="${x+8}" y="${y+6}" width="204" height="10" rx="4" fill="#5f8cf0" opacity=".6"/></g>
+  <rect x="${x+30}" y="${y+14}" width="160" height="36" rx="10" fill="url(#GCell)" stroke="#6f7a82"/>
+  <rect x="${x+120}" y="${y+14}" width="70" height="36" rx="6" fill="#2b2f36"/>
+  <text x="${x+155}" y="${y+38}" text-anchor="middle" font-size="15" font-weight="700" fill="#ffd23f" font-family="sans-serif">1.5V</text>
+  <rect x="${x+22}" y="${y+24}" width="10" height="16" rx="3" fill="#c9d0d5" stroke="#7d878e"/>
+  <rect x="${x-8}" y="${y+14}" width="12" height="36" rx="3" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <rect x="${x+216}" y="${y+14}" width="12" height="36" rx="3" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <text x="${x+2}" y="${y-8}" text-anchor="middle" font-size="18" font-weight="700" fill="#c8373d" font-family="sans-serif">(+)</text>
+  <text x="${x+222}" y="${y-8}" text-anchor="middle" font-size="18" font-weight="700" fill="#2c5cc9" font-family="sans-serif">(−)</text>`;
+}
+function bulbHolder(x,y,lit){
+  return `${lit?`<circle class="glow" cx="${x+120}" cy="${y-6}" r="120" fill="url(#GGlow)"/>`:''}
+  <g filter="url(#GShadow)"><rect x="${x}" y="${y}" width="240" height="86" rx="12" fill="url(#GPlate)" stroke="#b7c2c9" stroke-width="2"/></g>
+  <rect x="${x+28}" y="${y-2}" width="20" height="48" rx="5" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <rect x="${x+192}" y="${y-2}" width="20" height="48" rx="5" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <ellipse cx="${x+38}" cy="${y-2}" rx="10" ry="4" fill="#dfe4e8" stroke="#6f7a82"/>
+  <ellipse cx="${x+202}" cy="${y-2}" rx="10" ry="4" fill="#dfe4e8" stroke="#6f7a82"/>
+  <path d="M${x+48} ${y+40} H${x+104} M${x+136} ${y+40} H${x+192}" stroke="#9aa4ab" stroke-width="5"/>
+  <rect x="${x+102}" y="${y+18}" width="36" height="34" rx="5" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <path d="M${x+104} ${y+24} H${x+136} M${x+104} ${y+31} H${x+136} M${x+104} ${y+38} H${x+136}" stroke="#7b858c" stroke-width="1.6"/>
+  <circle cx="${x+120}" cy="${y-6}" r="26" fill="url(#${lit?'GBulbOn':'GBulbOff'})" stroke="${lit?'#e3a800':'#9aa6ae'}" stroke-width="2"/>
+  <path d="M${x+110} ${y+14} L${x+113} ${y-6} Q${x+120} ${y-18} ${x+127} ${y-6} L${x+130} ${y+14}" fill="none" stroke="${lit?'#ff8a00':'#7b858c'}" stroke-width="${lit?3:2}"/>
+  <ellipse cx="${x+111}" cy="${y-16}" rx="6" ry="9" fill="#fff" opacity=".7"/>`;
+}
+function switchPart(x,y,closed,pulse){
+  const px=x+150,py=y+92, ang=closed?-158:-82, len=118,r=ang*Math.PI/180,ex=px+Math.cos(r)*len,ey=py+Math.sin(r)*len;
+  return `<g filter="url(#GShadow)"><path d="M${x+10} ${y+20} L${x+200} ${y+40} Q${x+212} ${y+42} ${x+210} ${y+56} L${x+204} ${y+118} Q${x+202} ${y+130} ${x+190} ${y+128} L${x+8} ${y+110} Q${x-4} ${y+108} ${x-2} ${y+96} L${x+0} ${y+30} Q${x+0} ${y+18} ${x+10} ${y+20} Z" fill="url(#GPlate)" stroke="#b7c2c9" stroke-width="2"/></g>
+  <path d="M${x+6} ${y+52} H${x+44}" stroke="#9aa4ab" stroke-width="6" stroke-linecap="round"/>
+  <path d="M${x+40} ${y+68} L${x+40} ${y+38} Q${x+40} ${y+30} ${x+48} ${y+30} L${x+56} ${y+30} L${x+56} ${y+68} Z" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <path d="M${x+58} ${y+34} L${x+70} ${y+34} L${x+70} ${y+66} L${x+58} ${y+66}" fill="none" stroke="#7b858c" stroke-width="5"/>
+  <path d="M${px} ${py} L${x+188} ${y+112}" stroke="#9aa4ab" stroke-width="6" stroke-linecap="round"/>
+  <rect x="${px-10}" y="${py-10}" width="20" height="22" rx="4" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <g class="lever ${pulse?'pulse':''}" data-lever="1">
+    ${pulse?`<circle cx="${f(px+Math.cos(r)*100)}" cy="${f(py+Math.sin(r)*100)}" r="26" fill="rgba(255,197,49,.35)" stroke="#e0a400" stroke-width="3"/>`:''}
+    <line x1="${px}" y1="${py}" x2="${f(ex)}" y2="${f(ey)}" stroke="transparent" stroke-width="44"/>
+    <line x1="${px}" y1="${py}" x2="${f(ex)}" y2="${f(ey)}" stroke="#aeb7bd" stroke-width="11" stroke-linecap="round"/>
+    <line x1="${px}" y1="${py}" x2="${f(ex)}" y2="${f(ey)}" stroke="#e7ebee" stroke-width="3" stroke-linecap="round"/>
+    <line x1="${f(px+Math.cos(r)*82)}" y1="${f(py+Math.sin(r)*82)}" x2="${f(ex)}" y2="${f(ey)}" stroke="#b7b4e8" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <circle cx="${px}" cy="${py}" r="5" fill="#59636a"/>
+  <text x="${x+105}" y="${y+152}" text-anchor="middle" font-size="16" font-weight="700" fill="${closed?'#1f8a4c':'#7b858c'}" font-family="sans-serif">${closed?'스위치 닫힘':'스위치 열림'}</text>`;
+}
+
+/* ================= 끌어서 연결하는 실험대 ================= */
+/* opt: el, P(id prefix), vb[w,h], T(terminals), drop(ids), wires(), statics(), canDrop(i,end,t), after(), hands(i,end)->bool, onLever */
+function Stage(opt){
+  const [W,H]=opt.vb;
+  opt.el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="application" aria-label="${opt.label}">${pfx(opt.P,DEFS)}<g class="Ls"></g><g class="Lw"></g><g class="Lt"></g><g class="Lh"></g></svg>`;
+  const svg=opt.el.querySelector('svg'),gs=svg.querySelector('.Ls'),gw=svg.querySelector('.Lw'),gt=svg.querySelector('.Lt'),gh=svg.querySelector('.Lh');
+  let drag=null,sel=null,hot=null,hint=[],hintTimer=null;
+  const endObj=(w,e)=>w[e];
+  const posOf=e=>e.t?opt.T[e.t]:e;
+  function geom(){ // per wire end: pos & dir (with fan-out on shared terminals)
+    const list=opt.wires(),use={},idx={};
+    list.forEach(w=>['a','b'].forEach(k=>{const e=w[k];if(e.t)use[e.t]=(use[e.t]||0)+1;}));
+    return list.map(w=>{const g={};['a','b'].forEach(k=>{const e=w[k];
+      if(e.t){const t=opt.T[e.t],n=use[e.t],i=(idx[e.t]=(idx[e.t]||0)+1)-1;g[k]={x:t.x,y:t.y,d:rot(t.d,(i-(n-1)/2)*24)};}
+      else g[k]={x:e.x,y:e.y,d:e.d};});return g;});
+  }
+  function statics(){gs.innerHTML=pfx(opt.P,opt.statics());}
+  function dyn(){
+    const list=opt.wires(),G=geom();let wires='',clips='',handles='',hands='';
+    list.forEach((w,i)=>{const g=G[i],k=COL[w.c],d=wirePath(g.a,g.a.d,g.b,g.b.d);
+      wires+=`<path d="${d}" fill="none" stroke="${k.fill}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.6" stroke-linecap="round" transform="translate(-1 -1.5)"/>`;
+      ['a','b'].forEach(e=>{const p=g[e];clips+=clipSvg(p,p.d,w.c);
+        const held=(drag&&drag.i===i&&drag.e===e&&drag.moved);
+        if(held||(opt.hands&&opt.hands(i,e))) hands+=hand(p.x+p.d[0]*26,p.y+p.d[1]*26,p.d);
+        if(!w[e].lock){const isSel=sel&&sel.i===i&&sel.e===e;
+          handles+=`<g class="handle" data-end="${i}:${e}" tabindex="0" role="button" aria-label="${w.c==='red'?'빨간':'검은'} 전선 집게 집기">${isSel?`<circle cx="${f(p.x+p.d[0]*20)}" cy="${f(p.y+p.d[1]*20)}" r="24" fill="rgba(255,197,49,.35)" stroke="#e0a400" stroke-width="3"/>`:''}<circle cx="${f(p.x+p.d[0]*18)}" cy="${f(p.y+p.d[1]*18)}" r="24" fill="transparent"/></g>`;}
+      });
+    });
+    gw.innerHTML=wires+clips;
+    gt.innerHTML=opt.drop().map(id=>{const t=opt.T[id];const cls=['term',hot===id?'hot':'',hint.includes(id)?'hint':'',(sel||drag)?'live':''].join(' ');
+      return `<g class="${cls}" data-term="${id}" tabindex="0" role="button" aria-label="${t.name}"><circle class="ring" cx="${t.x}" cy="${t.y}" r="20"/></g>`;}).join('')+handles;
+    gh.innerHTML=hands;
+    svg.classList.toggle('grabbing',!!(drag&&drag.moved));
+  }
+  function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y};}
+  function nearest(p){let best=null,bd=46;opt.drop().forEach(id=>{const t=opt.T[id],dd=Math.hypot(t.x-p.x,t.y-p.y);if(dd<bd){bd=dd;best=id;}});return best;}
+  function other(i,e){const w=opt.wires()[i];return posOf(w[e==='a'?'b':'a']);}
+  function attach(i,e,t){
+    const w=opt.wires()[i];const msg=opt.canDrop(i,e,t);
+    if(msg){opt.say(msg);return false;}
+    w[e]={t};return true;
+  }
+  svg.addEventListener('pointerdown',ev=>{
+    const h=ev.target.closest('[data-end]');
+    if(h){const [i,e]=h.dataset.end.split(':');drag={i:+i,e,start:pt(ev),moved:false,orig:JSON.parse(JSON.stringify(opt.wires()[+i][e]))};
+      try{svg.setPointerCapture(ev.pointerId);}catch(_){} ev.preventDefault();return;}
+  });
+  svg.addEventListener('pointermove',ev=>{
+    if(!drag)return;const p=pt(ev);
+    if(!drag.moved&&Math.hypot(p.x-drag.start.x,p.y-drag.start.y)<6)return;
+    if(!drag.moved){drag.moved=true;sel=null;}
+    const x=Math.max(16,Math.min(W-16,p.x)),y=Math.max(16,Math.min(H-16,p.y)),o=other(drag.i,drag.e);
+    const v=norm([o.x-x,o.y-y]);const d=norm([v[0],v[1]+0.35]);
+    opt.wires()[drag.i][drag.e]={x,y,d};hot=nearest({x,y});dyn();
+  });
+  function endDrag(ev,cancel){
+    if(!drag)return;const dr=drag;drag=null;let changed=false;
+    if(!dr.moved){ // 톡 누르기: 집게 고르기 / 고른 집게를 이 자리에 물리기
+      const w=opt.wires()[dr.i][dr.e];
+      if(sel&&!(sel.i===dr.i&&sel.e===dr.e)&&w.t){const s=sel;sel=null;changed=attach(s.i,s.e,w.t);}
+      else{sel=(sel&&sel.i===dr.i&&sel.e===dr.e)?null:{i:dr.i,e:dr.e};if(sel)opt.say('집게를 골랐어요. 연결할 곳(점선 동그라미)을 눌러 보세요.');}
+    } else if(cancel){opt.wires()[dr.i][dr.e]=dr.orig;}
+    else if(hot){if(attach(dr.i,dr.e,hot))changed=true;else opt.wires()[dr.i][dr.e]=dr.orig;}
+    else changed=true;
+    hot=null;dyn();if(changed)opt.after();
+  }
+  svg.addEventListener('pointerup',ev=>endDrag(ev,false));
+  svg.addEventListener('pointercancel',ev=>endDrag(ev,true));
+  svg.addEventListener('click',ev=>{
+    const t=ev.target.closest('[data-term]');
+    if(t&&sel){const s=sel;sel=null;const ok=attach(s.i,s.e,t.dataset.term);dyn();if(ok)opt.after();return;}
+    if(t&&!sel){opt.say('먼저 전선의 집게를 끌어서 이곳에 놓아 보세요.');return;}
+    if(ev.target.closest('[data-lever]')&&opt.onLever)opt.onLever();
+  });
+  svg.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter'&&ev.key!==' ')return;const h=ev.target.closest('[data-end]'),t=ev.target.closest('[data-term]');
+    if(h){ev.preventDefault();const [i,e]=h.dataset.end.split(':');sel={i:+i,e};opt.say('집게를 골랐어요. 연결할 곳을 고르세요.');dyn();}
+    else if(t&&sel){ev.preventDefault();const s=sel;sel=null;const ok=attach(s.i,s.e,t.dataset.term);dyn();if(ok)opt.after();}
+  });
+  return {
+    redraw(){statics();dyn();},
+    statics,dyn,
+    hint(ids){hint=ids;dyn();clearTimeout(hintTimer);hintTimer=setTimeout(()=>{hint=[];dyn();},3200);},
+    clearSel(){sel=null;}
+  };
+}
+
+function cell(x,y,w,lab,flip,ln,rn){ln=ln||0;rn=rn||0; // 전지 끼우개 + 전지, 기본은 (+)가 왼쪽
+  const r=w/220,mx=flip?`translate(${2*x+w} 0) scale(-1 1)`:'';
+  const tx=flip?(2*x+w)-(x+155*r):x+155*r;
+  return `<g transform="${mx}"><g filter="url(#GShadow)"><rect x="${x}" y="${y}" width="${w}" height="64" rx="10" fill="url(#GHolder)" stroke="#173d8f" stroke-width="2"/>
+  <rect x="${x+8}" y="${y+6}" width="${w-16}" height="10" rx="4" fill="#5f8cf0" opacity=".6"/></g>
+  <rect x="${x+30*r}" y="${y+14}" width="${160*r}" height="36" rx="10" fill="url(#GCell)" stroke="#6f7a82"/>
+  <rect x="${x+120*r}" y="${y+14}" width="${70*r}" height="36" rx="6" fill="#2b2f36"/>
+  <rect x="${x+22*r}" y="${y+24}" width="9" height="16" rx="3" fill="#c9d0d5" stroke="#7d878e"/>
+  <rect x="${x-8}" y="${y+14}" width="12" height="36" rx="3" fill="url(#GMetal)" stroke="#6f7a82"/>
+  <rect x="${x+w-4}" y="${y+14}" width="12" height="36" rx="3" fill="url(#GMetal)" stroke="#6f7a82"/></g>
+  <text x="${f(tx)}" y="${y+38}" text-anchor="middle" font-size="14" font-weight="700" fill="#ffd23f" font-family="sans-serif">1.5V</text>
+  <text x="${x+2+ln}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="700" fill="${flip?'#2c5cc9':'#c8373d'}" font-family="sans-serif">${flip?'(−)':'(+)'}</text>
+  <text x="${x+w+2+rn}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="700" fill="${flip?'#c8373d':'#2c5cc9'}" font-family="sans-serif">${flip?'(+)':'(−)'}</text>
+  ${lab?`<text x="${x+w/2}" y="${y+84}" text-anchor="middle" font-size="13" fill="#6c7d87" font-family="sans-serif">${lab}</text>`:''}`;
+}
+/* ================= circuit solve ================= */
+function solve(pairs,closed,n){
+  const p={};const find=a=>{while(p[a]&&p[a]!==a)a=p[a];return a;};
+  const uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)p[a]=b;};
+  pairs.forEach(w=>uni(w[0],w[1])); if(closed)uni('S1','S2');
+  const cells=n===1?[['B1+','B1-']]:[['B1+','B1-'],['B2+','B2-']];
+  for(const c of cells) if(find(c[0])===find(c[1])) return {v:0,short:true};
+  const gA=find('L1'),gB=find('L2');
+  if(gA===gB) return {v:0};
+  const pot={};pot[gA]=0;let changed=true,conflict=false;
+  while(changed){changed=false;cells.forEach(([pp,nn])=>{const P=find(pp),N=find(nn);
+    if(P in pot&&!(N in pot)){pot[N]=pot[P]-1.5;changed=true;}
+    else if(N in pot&&!(P in pot)){pot[P]=pot[N]+1.5;changed=true;}
+    else if(P in pot&&N in pot&&Math.abs(pot[P]-pot[N]-1.5)>1e-6)conflict=true;});}
+  if(conflict) return {v:0,fight:true};
+  if(!(gB in pot)) return {v:0};
+  return {v:Math.round((0-pot[gB])*10)/10};
+}
+
+/* ================= 준비물 그림 ================= */
+function art3(id){
+  const u='e'+(++UID);
+  const W=(body,defs)=>`<svg viewBox="0 0 140 110" aria-hidden="true"><defs>${defs||''}</defs>${body}</svg>`;
+  const metal=`<linearGradient id="${u}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#aeb7be"/><stop offset="1" stop-color="#6f7a82"/></linearGradient>`;
+  switch(id){
+  case 'bolt': return W(`<path d="M34 42 C14 42 8 50 8 55 C8 60 14 68 34 68 Z" fill="url(#${u}m)" stroke="#5f6a72" stroke-width="1.5"/>
+    <rect x="33" y="46" width="98" height="18" rx="3" fill="url(#${u}m)" stroke="#5f6a72" stroke-width="1.5"/>
+    ${Array.from({length:9},(_,i)=>`<path d="M${84+i*5.5} 46 l3 18" stroke="#6f7a82" stroke-width="1.2" opacity=".6"/>`).join('')}`,metal);
+  case 'enamel': return W(`<ellipse cx="70" cy="26" rx="34" ry="10" fill="#e3c08a" stroke="#9a7440" stroke-width="1.5"/>
+    <rect x="46" y="26" width="48" height="54" fill="#a8481f"/>
+    ${Array.from({length:12},(_,i)=>`<path d="M46 ${30+i*4.4} Q70 ${33+i*4.4} 94 ${30+i*4.4}" fill="none" stroke="#d98a5c" stroke-width="1.2" opacity=".75"/>`).join('')}
+    <rect x="36" y="26" width="10" height="54" fill="#e3c08a" stroke="#9a7440"/><rect x="94" y="26" width="10" height="54" fill="#e3c08a" stroke="#9a7440"/>
+    <ellipse cx="70" cy="80" rx="34" ry="10" fill="#d4ad73" stroke="#9a7440" stroke-width="1.5"/>
+    <path d="M94 50 C118 52 124 70 112 88 C104 98 118 102 128 96" fill="none" stroke="#a8481f" stroke-width="2.4" stroke-linecap="round"/>`);
+  case 'paper': return W(`<path d="M30 18 H104 L112 26 V94 H30 Z" fill="#fffdf6" stroke="#b9b09a" stroke-width="2"/>
+    <path d="M104 18 V26 H112" fill="#efe7d3" stroke="#b9b09a" stroke-width="1.5"/>
+    ${[38,50,62,74].map(y=>`<path d="M42 ${y} H100" stroke="#e5ddc9" stroke-width="2"/>`).join('')}`);
+  case 'tape': return W(`<rect x="22" y="70" width="96" height="22" rx="6" fill="#4f8fd6" stroke="#2c5cc9" stroke-width="1.5"/>
+    <circle cx="62" cy="50" r="30" fill="none" stroke="#cfe4f7" stroke-width="14"/>
+    <circle cx="62" cy="50" r="30" fill="none" stroke="#8fb3cf" stroke-width="1.5"/><circle cx="62" cy="50" r="16" fill="#fff" stroke="#8fb3cf" stroke-width="1.5"/>
+    <path d="M90 58 L120 64 L118 72 L88 66 Z" fill="#dcecfa" stroke="#8fb3cf"/>
+    <path d="M116 63 l3 2 -2 2 3 2 -2 2" fill="none" stroke="#6f7a82" stroke-width="1.5"/>`);
+  case 'sandpaper': return W(`<g transform="rotate(-10 70 55)"><rect x="26" y="26" width="88" height="58" rx="3" fill="#c48a3f" stroke="#8a5a20" stroke-width="2"/>
+    ${Array.from({length:60},(_,i)=>`<circle cx="${30+((i*37)%82)}" cy="${30+((i*53)%50)}" r="${i%3?1:1.4}" fill="${i%2?'#7a4a14':'#f4dca8'}" opacity=".7"/>`).join('')}</g>`);
+  case 'rings': return W([[40,62],[62,58],[84,64],[50,78],[74,80],[96,80],[62,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#7d878e" stroke-width="5"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#eef1f3" stroke-width="1.6" stroke-dasharray="9 60"/>`).join(''));
+  case 'compass': return W(`<circle cx="70" cy="55" r="40" fill="#f4f6f8" stroke="#6f7a82" stroke-width="4"/><circle cx="70" cy="55" r="33" fill="#fff" stroke="#c3ccd2"/>
+    <text x="70" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2f36" font-family="sans-serif">N</text>
+    <path d="M70 26 L78 55 L62 55 Z" fill="#d8343a"/><path d="M70 84 L78 55 L62 55 Z" fill="#2c5cc9"/><circle cx="70" cy="55" r="4" fill="#59636a"/>`);
+  case 'sticker': return W(`<rect x="22" y="14" width="96" height="82" rx="6" fill="#fff" stroke="#b9c2c9" stroke-width="2"/>
+    ${[[46,40],[94,40],[46,72],[94,72]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="14" fill="${i%2?'#dbe6ff':'#ffdcdc'}" stroke="${i%2?'#2c5cc9':'#d8343a'}" stroke-width="1.5"/><path d="M${x} ${y-9} L${x+5} ${y+6} L${x-5} ${y+6} Z" fill="${i%2?'#2c5cc9':'#d8343a'}"/>`).join('')}`);
+  }
+  return art(id);
+}
+
+/* ================= data ================= */
+const SUPPLIES=[
+ {id:'bolt',name:'둥근 머리 볼트 (철 막대)',count:'',desc:'철로 만든 막대예요. 에나멜선을 감는 심으로 써요.',use:'끝부분이 날카로울 수 있으니 찔리지 않게 조심해요.'},
+ {id:'enamel',name:'에나멜선',count:'',desc:'구리선 겉에 전기가 흐르지 않는 물질을 얇게 입힌(코팅한) 전선이에요.',use:'볼트에 촘촘히 감고, 양쪽 끝부분은 사포로 문질러 코팅을 벗겨요.'},
+ {id:'paper',name:'종이',count:'',desc:'볼트에 먼저 감는 종이예요.',use:'볼트에 종이를 감은 뒤 그 위에 에나멜선을 감아요.'},
+ {id:'tape',name:'셀로판테이프',count:'',desc:'투명한 접착 테이프예요.',use:'볼트에 감은 종이가 풀리지 않게 고정해요.'},
+ {id:'battery',name:'전지 (1.5 V)',count:'2개',desc:'전기 회로에 전기를 보내 주는 부품이에요.',use:'볼록 튀어나온 쪽이 (+)극, 평평한 쪽이 (−)극이에요.'},
+ {id:'holder',name:'전지 끼우개',count:'2개',desc:'전지를 끼워 고정하는 부품이에요.',use:'전지 두 개를 직렬연결할 때 두 개를 이어 붙여요.'},
+ {id:'wires',name:'집게 달린 전선',count:'여러 개',desc:'전기 부품끼리 이어 전기가 지나가는 길을 만들어요.',use:'에나멜선의 벗긴 끝부분에 집게를 물려요.'},
+ {id:'switch',name:'스위치',count:'',desc:'전기가 흐르는 길을 이었다 끊었다 하는 부품이에요.',use:'손잡이를 내려 닫으면 전기가 흘러요.'},
+ {id:'sandpaper',name:'사포',count:'',desc:'겉면이 거칠거칠한 종이예요.',use:'에나멜선 끝부분을 문질러 코팅을 벗겨 내요.'},
+ {id:'rings',name:'둥근 철 고리',count:'여러 개',desc:'철로 만든 작은 고리예요.',use:'전자석에 몇 개가 붙는지 세어 전자석의 세기를 비교해요.'},
+ {id:'compass',name:'나침반',count:'2개',desc:'바늘이 남쪽과 북쪽을 가리키는 도구예요.',use:'전자석의 극을 알아볼 때 써요.'},
+ {id:'sticker',name:'나침반 붙임딱지',count:'77쪽',desc:'교과서 77쪽에 있는 붙임딱지예요.',use:'나침반 바늘이 가리키는 방향을 나타낼 때 써요.'},
+ {id:'gloves',name:'면장갑',count:'',desc:'실험할 때 손을 보호해 주는 장갑이에요.',use:'날카로운 볼트와 에나멜선으로부터 손을 지켜요.'}
+];
+const STEPS=['준비물','전자석 만들기','회로·철 고리','전지 개수','나침반','정리해요','탐구 보고서'];
+const MKSUB=[
+ {t:'1 종이 감기',img:'data:image/jpeg;base64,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',text:'둥근 머리 볼트에 종이를 감고, 셀로판테이프로 고정합니다.'},
+ {t:'2 에나멜선 감기',img:'data:image/jpeg;base64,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',text:'종이 위에 에나멜선을 한쪽 방향으로 촘촘히 100번 정도 감습니다.',during:'에나멜선을 감을 때 양쪽 끝부분을 5 cm 정도 남깁니다.'},
+ {t:'3 사포로 문지르기',img:'data:image/jpeg;base64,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',text:'에나멜선의 양쪽 끝부분을 사포로 문지릅니다.',why:'에나멜선은 겉이 전기가 흐르지 않는 물질로 코팅되어 있어요. 끝부분의 코팅을 벗겨야 전기 회로에 연결했을 때 전기가 흘러요.'}
+];
+const RINGS={1:5,2:11};
+
+/* ================= state ================= */
+const KEY='electromagnet-lab-v1';
+function mkDefaults(){return {sub:0,paper:0,tape:null,tp:{x:700,y:292},turns:0,sand:{L:0,R:0},sp:{x:118,y:392}};}
+function cpDefaults(){return {L:{x:410,y:478,placed:false},R:{x:530,y:478,placed:false}};}
+function fresh(){return {step:0,seen:{},active:null,mk:mkDefaults(),lw:{},sw:{},cell:{},em:{},cur:0,tested:{},res:{},q1:{},q1g:false,cnt:{},q2:null,q2g:false,
+  cp:cpDefaults(),flip3:false,obs:{},obsDir:{},stk:{pre:{},post:{}},pole:{pre:{},post:{}},q3:null,q3g:false,summary:'',sumShown:false,rep:{},self:{}};}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY); if(raw){S=Object.assign(fresh(),JSON.parse(raw));S.mk=Object.assign(mkDefaults(),S.mk);}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+function segDist(p,a,b){const vx=b.x-a.x,vy=b.y-a.y,l2=vx*vx+vy*vy;let t=((p.x-a.x)*vx+(p.y-a.y)*vy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+vx*t),p.y-(a.y+vy*t));}
+function svgPt(svg,ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y};}
+
+/* ================= sound ================= */
+let AC=null,muted=false,noiseBuf=null,lastScratch=0;
+function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==='suspended')AC.resume();}catch(e){}return AC;}
+function burst(dur,freq,q,g){
+  if(muted||!AC)return;
+  try{if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const s=AC.createBufferSource();s.buffer=noiseBuf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=q;
+  const gn=AC.createGain(),t=AC.currentTime;gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+0.012);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  s.connect(bp);bp.connect(gn);gn.connect(AC.destination);s.start(t,Math.random()*0.5);s.stop(t+dur+0.05);}catch(e){}
+}
+function tone(freq,dur,g,type){if(muted||!AC)return;try{const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;o.type=type||'triangle';o.frequency.value=freq;
+  gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);}catch(e){}}
+const sRustle=()=>burst(0.28,2400,0.7,0.14), sTick=()=>{tone(1100,0.05,0.08);burst(0.04,5000,2,0.05);};
+function sScratch(){const n=performance.now();if(n-lastScratch<70)return;lastScratch=n;burst(0.08,3600+Math.random()*900,1.1,0.09);}
+function sClink(k){for(let i=0;i<Math.min(k,6);i++)setTimeout(()=>tone(2600+Math.random()*900,0.07,0.05,'sine'),i*45);}
+$('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').setAttribute('aria-pressed',muted);$('muteBtn').textContent=muted?'소리 켜기':'소리 끄기';});
+
+/* ================= steps ================= */
+const doneA=()=>S.mk.paper>=4&&S.mk.tape!=null, doneB=()=>S.mk.turns>=100, doneC=()=>S.mk.sand.L>=1&&S.mk.sand.R>=1;
+const subDone=i=>[doneA,doneB,doneC][i]();
+function stepDone(i){
+  if(i===0) return SUPPLIES.every(s=>S.seen[s.id]);
+  if(i===1) return doneC();
+  if(i===2) return S.q1g;
+  if(i===3) return S.q2g;
+  if(i===4) return S.q3g;
+  if(i===5) return !!S.sumShown;
+  if(i===6) return Object.keys(S.self).length===3;
+}
+function renderSteps(){
+  $('steps').innerHTML=STEPS.map((t,i)=>`<button type="button" data-go="${i}" ${S.step===i?'aria-current="step"':''} class="${stepDone(i)?'done':''}"><span class="n">${stepDone(i)?'✓':i+1}</span><span class="t">${t}</span></button>`).join('');
+}
+function go(i){S.step=i;save();document.querySelectorAll('[data-scene]').forEach(s=>s.hidden=(+s.dataset.scene!==i));renderAll();window.scrollTo({top:0,behavior:'smooth'});}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){go(+g.dataset.go);}});
+
+/* ================= 0 supplies ================= */
+function renderSupplies(){
+  $('supplyGrid').innerHTML=SUPPLIES.map(s=>`<button type="button" class="supply ${S.seen[s.id]?'seen':''} ${S.active===s.id?'active':''}" data-sup="${s.id}" aria-label="${S.seen[s.id]?esc(s.name):'이름 알아보기'}">
+    ${art3(s.id)}<span class="nm">${S.seen[s.id]?esc(s.name):'?'}</span></button>`).join('');
+  const a=SUPPLIES.find(s=>s.id===S.active);
+  $('supplyDetail').innerHTML=a?`<div class="big pop">${art3(a.id)}</div><h3 class="pop">${esc(a.name)}</h3>${a.count?`<span class="pill">${/쪽/.test(a.count)?'교과서 '+a.count:'준비할 개수: '+a.count}</span>`:''}<p>${esc(a.desc)}</p><p class="use">${esc(a.use)}</p>`
+   :`<div class="big" style="opacity:.35">${art3('bolt')}</div><h3 style="color:var(--muted)">이건 무엇일까요?</h3><p class="use">준비물 그림을 하나 눌러 보세요.</p>`;
+  const n=SUPPLIES.filter(s=>S.seen[s.id]).length;
+  $('supplyProgress').textContent=n===SUPPLIES.length?`준비물 ${SUPPLIES.length}가지를 모두 알아봤어요!`:`${SUPPLIES.length}가지 중 ${n}가지를 알아봤어요`;
+}
+$('supplyGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sup]'); if(!b)return; S.seen[b.dataset.sup]=true;S.active=b.dataset.sup;save();renderSupplies();renderSteps();});
+
+/* ================= 공통 그림 ================= */
+const EMDEFS=`<defs>
+<linearGradient id="GBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".45" stop-color="#a9b3ba"/><stop offset="1" stop-color="#66717a"/></linearGradient>
+<linearGradient id="GPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4efe1"/><stop offset="1" stop-color="#d6ccb2"/></linearGradient>
+<linearGradient id="GCoilShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+<pattern id="GGrit" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="2" r="1" fill="#7a4a14" opacity=".6"/><circle cx="5" cy="5.5" r=".9" fill="#fff4d6" opacity=".55"/><circle cx="5.5" cy="1.2" r=".7" fill="#5c360c" opacity=".5"/></pattern>
+</defs>`;
+function boltSvg(s0,s1,Y,h){ // h = 반지름
+  const hr=h*2;
+  return `<g filter="url(#GShadow)">
+   <rect x="${s0}" y="${Y-h}" width="${s1-s0}" height="${2*h}" rx="${h*.25}" fill="url(#GBolt)" stroke="#5f6a72" stroke-width="1.4"/>
+   ${Array.from({length:Math.floor((s1-s0)*0.3/(h*.48))},(_,i)=>`<path d="M${f(s1-6-i*h*.48)} ${Y-h} l${f(h*.33)} ${2*h}" stroke="#6f7a82" stroke-width="1.2" opacity=".55"/>`).join('')}
+   <path d="M${s0+3} ${Y-hr} C${s0-hr} ${Y-hr} ${s0-hr*1.45} ${Y-h} ${s0-hr*1.45} ${Y} C${s0-hr*1.45} ${Y+h} ${s0-hr} ${Y+hr} ${s0+3} ${Y+hr} Z" fill="url(#GBolt)" stroke="#5f6a72" stroke-width="1.4"/>
+   <path d="M${s0+3} ${Y-hr} V${Y+hr}" stroke="#7b858c" stroke-width="1.6"/></g>`;
+}
+function tailSvg(a,b,p,w){ // a: 코일 쪽, b: 끝, p: 벗겨진 정도(0~1)
+  const m=lerp(a,b,0.5);w=w||4.2;
+  return `<path d="M${f(a.x)} ${f(a.y)} L${f(m.x)} ${f(m.y)}" stroke="#8f3518" stroke-width="${w}" stroke-linecap="round"/>
+   <path d="M${f(m.x)} ${f(m.y)} L${f(b.x)} ${f(b.y)}" stroke="#f0aa78" stroke-width="${w}" stroke-linecap="round"/>
+   ${p<1?`<path d="M${f(m.x)} ${f(m.y)} L${f(b.x)} ${f(b.y)}" stroke="#8f3518" stroke-width="${w+.3}" stroke-dasharray="${f((1-p)*9+0.6)} ${f(p*9)}" opacity="${f(1-p*0.55)}"/>`:''}
+   <path d="M${f(a.x)} ${f(a.y-1)} L${f(p<1?b.x:m.x)} ${f(p<1?b.y-1:m.y-1)}" stroke="#e0956a" stroke-width="1" opacity=".6"/>`;
+}
+
+/* ================= 1 전자석 만들기 ================= */
+const MK={Y:235,S0:190,S1:612,P0:202,P1:600,C0:212,SP:3.76,LT:{x:150,y:106},RT:{x:682,y:106},SH:170,SPOOL:{x:712,y:392}};
+const mkR=()=>15+Math.min(4,S.mk.paper)*1.6, mkRC=()=>mkR()+2.4;
+function tailEnds(side){const r=mkRC();return side==='L'?{a:{x:MK.C0,y:MK.Y-r},b:MK.LT}:{a:{x:MK.C0+99*MK.SP+4,y:MK.Y-r},b:MK.RT};}
+function coilSvg(x0,sp,n,Y,r,w){let s='';for(let i=0;i<n;i++){const x=x0+i*sp;s+=`M${f(x)} ${f(Y-r)}L${f(x+w)} ${f(Y+r)}`;}
+  return `<path d="${s}" stroke="#9b3d1e" stroke-width="${f(sp*.88)}" stroke-linecap="round"/><path d="${s}" stroke="#e7a07a" stroke-width="${f(sp*.25)}" opacity=".55" transform="translate(-0.6 0)"/>`;}
+let mkPtr=null,mkHold=null,mkSide=null,mkLast=null,lastFx=0;
+function arrow(x1,y1,x2,y2,c){const a=Math.atan2(y2-y1,x2-x1),h=11;
+  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M${f(x2)} ${f(y2)} L${f(x2-h*Math.cos(a-0.5))} ${f(y2-h*Math.sin(a-0.5))} M${f(x2)} ${f(y2)} L${f(x2-h*Math.cos(a+0.5))} ${f(y2-h*Math.sin(a+0.5))}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;}
+function mkBase(){
+  const m=S.mk,r=mkR(),rc=mkRC(),Y=MK.Y;let s=`<ellipse cx="400" cy="${Y+60}" rx="240" ry="9" fill="#33424c" opacity=".07"/>`;
+  if(m.sub===1){const p=MK.SPOOL;s+=`<g filter="url(#KShadow)"><rect x="${p.x-26}" y="${p.y-40}" width="52" height="64" fill="#a8481f"/>
+    ${Array.from({length:13},(_,i)=>`<path d="M${p.x-26} ${p.y-36+i*4.6} Q${p.x} ${p.y-33+i*4.6} ${p.x+26} ${p.y-36+i*4.6}" fill="none" stroke="#d98a5c" stroke-width="1.2" opacity=".75"/>`).join('')}
+    <ellipse cx="${p.x}" cy="${p.y+24}" rx="38" ry="11" fill="#d4ad73" stroke="#9a7440" stroke-width="1.5"/><ellipse cx="${p.x}" cy="${p.y-40}" rx="38" ry="11" fill="#e3c08a" stroke="#9a7440" stroke-width="1.5"/><ellipse cx="${p.x}" cy="${p.y-40}" rx="9" ry="3" fill="#9a7440"/></g>
+    <text x="${p.x}" y="${p.y+54}" text-anchor="middle" font-size="14" fill="#6c7d87" font-family="sans-serif">에나멜선</text>`;}
+  if(m.sub===0&&m.paper>=4&&m.tape==null){s+=`<g filter="url(#KShadow)"><rect x="652" y="372" width="104" height="30" rx="8" fill="#4f8fd6" stroke="#2c5cc9" stroke-width="1.5"/>
+    <circle cx="700" cy="350" r="32" fill="none" stroke="#cfe4f7" stroke-width="14"/><circle cx="700" cy="350" r="32" fill="none" stroke="#8fb3cf" stroke-width="1.5"/><circle cx="700" cy="350" r="18" fill="#fff" stroke="#8fb3cf" stroke-width="1.5"/></g>
+    <text x="704" y="424" text-anchor="middle" font-size="14" fill="#6c7d87" font-family="sans-serif">셀로판테이프</text>
+    <rect x="${MK.P0+20}" y="${Y-r-12}" width="${MK.P1-MK.P0-40}" height="${2*r+24}" rx="8" fill="rgba(21,151,173,.06)" stroke="#1597ad" stroke-width="2.5" stroke-dasharray="7 6"/>`;}
+  s+=boltSvg(MK.S0,MK.S1,Y,15);
+  s+=`<text x="${MK.S0-36}" y="${Y+58}" text-anchor="middle" font-size="14" fill="#6c7d87" font-family="sans-serif">둥근 머리</text>`;
+  if(m.paper>0){s+=`<rect x="${MK.P0}" y="${f(Y-r)}" width="${MK.P1-MK.P0}" height="${f(2*r)}" rx="3" fill="url(#KPaper)" stroke="#cfc5aa" stroke-width="1.2"/>`+
+    Array.from({length:Math.min(4,m.paper)},(_,k)=>`<path d="M${MK.P1-6-k*4} ${f(Y-r)} V${f(Y+r)}" stroke="#d8cfb6" stroke-width="1"/>`).join('');}
+  if(m.tape!=null) s+=`<rect x="${m.tape-17}" y="${f(Y-r-3)}" width="34" height="${f(2*r+6)}" rx="2" fill="rgba(190,222,252,.6)" stroke="rgba(100,145,190,.85)" stroke-width="1.2"/><path d="M${m.tape-11} ${f(Y-r)} V${f(Y+r)}" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+  if(m.sub>=1||m.turns>0){const t=tailEnds('L');s+=tailSvg(t.a,t.b,m.sand.L);}
+  if(m.turns>0){s+=coilSvg(MK.C0,MK.SP,m.turns,Y,rc,4)+`<rect x="${MK.C0-2}" y="${f(Y-rc-1)}" width="${f((m.turns-1)*MK.SP+9)}" height="${f(2*rc+2)}" fill="url(#KCoilShade)"/>`;}
+  if(m.turns>=100){const t=tailEnds('R');s+=tailSvg(t.a,t.b,m.sand.R);}
+  if(m.sub===0&&m.paper<4){const H=MK.SH*(4-m.paper)/4;
+    s+=`<path d="M${MK.P0} ${f(Y+r)} H${MK.P1} V${f(Y+r+H)} H${MK.P0} Z" fill="#fffdf7" stroke="#cfc5aa" stroke-width="1.5"/><path d="M${MK.P0} ${f(Y+r+3)} H${MK.P1}" stroke="#e8e0c9" stroke-width="6" opacity=".8"/>
+    ${arrow(660,Y+120,660,Y-70,'#1597ad')}<text x="682" y="${Y+30}" font-size="15" font-weight="700" fill="#0b6f80" font-family="sans-serif">위로</text><text x="682" y="${Y+50}" font-size="15" font-weight="700" fill="#0b6f80" font-family="sans-serif">쓸어 올리기</text>`;}
+  if(m.sub===1&&m.turns<100){const x=f(MK.C0+m.turns*MK.SP+2);s+=arrow(x,Y-100,x,Y+90,'#1597ad')+`<text x="${x}" y="${Y-110}" text-anchor="middle" font-size="15" font-weight="700" fill="#0b6f80" font-family="sans-serif">위에서 아래로</text>`;}
+  if(m.turns>0) s+=`<text x="400" y="${Y+58}" text-anchor="middle" font-size="16" font-weight="700" fill="#8f3518" font-family="sans-serif">감은 횟수 ${m.turns}번</text>`;
+  if(m.sub===2){['L','R'].forEach(sd=>{const t=tailEnds(sd),c=lerp(t.a,t.b,.75),p=m.sand[sd];
+    s+=`<circle cx="${f(c.x)}" cy="${f(c.y)}" r="38" fill="none" stroke="${p>=1?'#1f8a4c':'#1597ad'}" stroke-width="2.5" stroke-dasharray="${p>=1?'0':'7 6'}"/>
+    <text x="${f(c.x+(sd==='L'?-46:46))}" y="${f(c.y-34)}" text-anchor="middle" font-size="15" font-weight="700" fill="${p>=1?'#1f8a4c':'#0b6f80'}" font-family="sans-serif">${p>=1?'✓ 다 벗겼어요':Math.round(p*100)+'%'}</text>`;});
+    s+=`<text x="400" y="${MK.Y-150}" text-anchor="middle" font-size="14" fill="#6c7d87" font-family="sans-serif">양쪽 끝 5 cm 남긴 부분</text>`;}
+  return s;
+}
+function sandSvg(p){return `<g transform="translate(${f(p.x)} ${f(p.y)}) rotate(-12)" filter="url(#KShadow)"><rect x="-36" y="-26" width="72" height="52" rx="3" fill="#c48a3f" stroke="#8a5a20" stroke-width="1.6"/><rect x="-36" y="-26" width="72" height="52" rx="3" fill="url(#KGrit)"/></g>`;}
+function mkDyn(){
+  const m=S.mk;let s='';const P=mkPtr;
+  if(m.sub===0&&m.paper<4){const H=MK.SH*(4-m.paper)/4,rest={x:420,y:MK.Y+mkR()+H-6};s+=hand((P||rest).x,(P||rest).y,[0.42,0.9]);}
+  else if(m.sub===0&&m.tape==null){const tp=mkHold==='tape'&&P?P:m.tp;
+    s+=`<g transform="translate(${f(tp.x)} ${f(tp.y)}) rotate(-8)"><rect x="-36" y="-13" width="72" height="26" rx="2" fill="rgba(190,222,252,.75)" stroke="rgba(100,145,190,.9)" stroke-width="1.4"/><path d="M-30 -6 H28" stroke="#fff" stroke-width="2" opacity=".8"/></g>`;
+    if(mkHold==='tape'&&P) s+=hand(P.x+30,P.y+4,[0.55,0.83]); else s+=`<circle class="pulse" cx="${f(tp.x)}" cy="${f(tp.y)}" r="44" fill="none" stroke="#e0a400" stroke-width="3"/>`;}
+  if(m.sub===1&&m.turns<100){const rc=mkRC(),Y=MK.Y,h=P||{x:640,y:330};
+    const e=m.turns===0?{x:MK.C0,y:Y-rc}:{x:MK.C0+(m.turns-1)*MK.SP+4,y:Y+rc};
+    const behind=h.y<Y;
+    s+=`<path d="M${f(e.x)} ${f(e.y)} Q${f((e.x+h.x)/2)} ${f(Math.max(e.y,h.y)+30)} ${f(h.x)} ${f(h.y)}" fill="none" stroke="#9b3d1e" stroke-width="3.2" opacity="${behind?.45:1}"/>
+      <path d="M${f(h.x)} ${f(h.y)} Q${f((h.x+MK.SPOOL.x)/2)} ${f(Math.max(h.y,MK.SPOOL.y)+20)} ${MK.SPOOL.x+20} ${MK.SPOOL.y-20}" fill="none" stroke="#9b3d1e" stroke-width="2.6" opacity=".9"/>`;
+    s+=hand(h.x,h.y,[0.5,0.87]);}
+  if(m.sub===2){const sp=m.sp;s+=sandSvg(sp);
+    if(mkHold==='sand') s+=hand(sp.x+22,sp.y+10,[0.5,0.87]);
+    else if(!doneC()) s+=`<circle class="pulse" cx="${f(sp.x)}" cy="${f(sp.y)}" r="52" fill="none" stroke="#e0a400" stroke-width="3"/><text x="${f(sp.x)}" y="${f(sp.y+70)}" text-anchor="middle" font-size="14" font-weight="700" fill="#8a5a20" font-family="sans-serif">사포를 집어요</text>`;}
+  $('mkDyn').innerHTML=s;
+}
+function fx(html,ms){const g=$('mkFx');g.insertAdjacentHTML('beforeend',html);const el=g.lastElementChild;setTimeout(()=>el&&el.remove(),ms||900);}
+function pop(x,y,txt){fx(`<text class="popup" x="${f(x)}" y="${f(y)}" text-anchor="middle" font-size="20" font-weight="700" fill="#0b6f80" font-family="sans-serif">${txt}</text>`);}
+function flakes(p){const n=performance.now();if(n-lastFx<45)return;lastFx=n;
+  for(let i=0;i<2;i++){const dx=(Math.random()*30-15).toFixed(1);fx(`<circle class="flake" style="--dx:${dx}px" cx="${f(p.x+Math.random()*16-8)}" cy="${f(p.y+Math.random()*8)}" r="${(1.3+Math.random()*1.4).toFixed(1)}" fill="${Math.random()<.7?'#8f3518':'#d8b98c'}"/>`,750);}}
+function mkRender(){
+  const m=S.mk;
+  $('mkTabs').innerHTML=MKSUB.map((x,i)=>`<button type="button" role="tab" data-mk="${i}" aria-selected="${m.sub===i}" ${i>0&&!subDone(i-1)?'disabled':''}>${x.t}${subDone(i)?' <span class="tick">✓</span>':''}</button>`).join('');
+  const X=MKSUB[m.sub];$('mkRef').src=X.img;$('mkCap').textContent='교과서 사진 · '+X.t;
+  $('mkTip').innerHTML=`<p style="margin:0">${X.text}</p>${X.during?`<p style="margin:6px 0 0"><b>실험하는 동안</b><br>${X.during}</p>`:''}${X.why?`<p style="margin:6px 0 0"><b>왜 문지를까요?</b><br>${X.why}</p>`:''}`;
+  $('mkBase').innerHTML=pfx('K',mkBase());mkDyn();mkStatus();
+}
+function mkStatus(){
+  const m=S.mk;let msg='',lab='',pr=0;
+  if(m.sub===0){lab=`종이 ${m.paper}/4바퀴 · 테이프 ${m.tape!=null?'붙임':'아직'}`;pr=(m.paper+(m.tape!=null?1:0))/5;
+    msg=m.paper<4?`장갑 낀 손으로 종이를 <b>아래에서 위로 쓸어 올려</b> 볼트에 감아 보세요. 한 번 쓸어 올릴 때마다 한 바퀴씩 감겨요. (<b>${m.paper} / 4바퀴</b>)`
+      :m.tape==null?`종이를 다 감았어요! 이번에는 <b>셀로판테이프 조각을 집어</b> 감은 종이 위(점선 자리)에 붙여 고정해요.`:`<b>종이를 셀로판테이프로 고정했어요.</b> 이제 에나멜선을 감을 차례예요.`;}
+  else if(m.sub===1){lab=`에나멜선 ${m.turns}/100번`;pr=m.turns/100;
+    msg=m.turns<100?`손으로 에나멜선을 잡고 <b>볼트 위에서 아래로</b> 내렸다가 다시 올리기를 반복해요. 한 번 내릴 때마다 에나멜선이 촘촘히 감겨요. (<b>${m.turns} / 100번</b>)<br>에나멜선은 한쪽 방향으로만 감아요.`
+      :`<b>100번을 다 감았어요!</b> 양쪽 끝부분을 5 cm 정도 남겼어요.`;}
+  else {const L=Math.round(m.sand.L*100),R=Math.round(m.sand.R*100);lab=`왼쪽 끝 ${L}% · 오른쪽 끝 ${R}%`;pr=(m.sand.L+m.sand.R)/2;
+    msg=doneC()?`<b>양쪽 끝부분의 코팅이 벗겨져 반짝이는 구리가 드러났어요. 전자석 완성!</b>`
+      :mkHold==='sand'?`사포를 점선 동그라미 안의 에나멜선 끝부분에 대고 <b>앞뒤로 쓱쓱 문질러요.</b> 코팅이 조금씩 벗겨져요. (왼쪽 ${L}% · 오른쪽 ${R}%)`
+      :`<b>사포를 집어서</b> 에나멜선의 양쪽 끝부분(점선 동그라미)을 문질러 보세요. (왼쪽 ${L}% · 오른쪽 ${R}%)`;}
+  $('mkStatus').innerHTML=msg;$('mkMeterLabel').textContent=lab;$('mkBar').style.width=Math.round(pr*100)+'%';
+  const nx=$('mkNext');
+  if(subDone(m.sub)){nx.hidden=false;nx.innerHTML=m.sub<2?`<span><b>${MKSUB[m.sub].t}</b>를 마쳤어요.</span><button class="btn" type="button" data-mk="${m.sub+1}">다음: ${MKSUB[m.sub+1].t} →</button>`
+    :`<span><b>전자석을 만들었어요!</b></span><button class="btn" type="button" data-go="2">전기 회로에 연결하기 →</button>`;}
+  else nx.hidden=true;
+}
+function buildMk(){
+  $('mkStage').innerHTML=`<svg viewBox="0 0 800 460" role="application" aria-label="전자석 만들기 실험대">${pfx('K',DEFS)}${pfx('K',EMDEFS)}<g id="mkBase"></g><g id="mkDyn" pointer-events="none"></g><g id="mkFx" pointer-events="none"></g></svg>`;
+  const svg=$('mkStage').querySelector('svg');
+  const sideOf=p=>{const r=mkRC()+6;return p.y<MK.Y-r?'up':p.y>MK.Y+r?'down':mkSide;};
+  svg.addEventListener('pointerdown',ev=>{
+    ac();const m=S.mk,p=svgPt(svg,ev);mkPtr=p;mkLast=p;mkSide=sideOf(p);
+    if(m.sub===0&&m.paper>=4&&m.tape==null&&dist(p,m.tp)<60)mkHold='tape';
+    if(m.sub===2&&!doneC()&&dist(p,m.sp)<62)mkHold='sand';
+    try{svg.setPointerCapture(ev.pointerId);}catch(_){} ev.preventDefault();mkDyn();mkStatus();
+  });
+  svg.addEventListener('pointermove',ev=>{
+    if(!mkPtr)return;const m=S.mk;let p=svgPt(svg,ev);p={x:Math.max(10,Math.min(790,p.x)),y:Math.max(10,Math.min(450,p.y))};let base=false;
+    if(m.sub===0&&m.paper<4){const sd=sideOf(p);if(mkSide==='down'&&sd==='up'&&p.x>MK.P0-40&&p.x<MK.P1+40){m.paper++;sRustle();pop(p.x,MK.Y-48,`${m.paper}바퀴`);base=true;}mkSide=sd;}
+    if(m.sub===1&&m.turns<100){const sd=sideOf(p);if(mkSide==='up'&&sd==='down'&&p.x>MK.S0-60&&p.x<MK.S1+60){m.turns=Math.min(100,m.turns+4);sTick();pop(MK.C0+m.turns*MK.SP,MK.Y-40,`${m.turns}번`);base=true;}mkSide=sd;}
+    if(m.sub===2&&mkHold==='sand'){m.sp={x:p.x,y:p.y};const mv=dist(p,mkLast);
+      ['L','R'].forEach(sd=>{if(m.sand[sd]>=1)return;const t=tailEnds(sd),a=lerp(t.a,t.b,.45);
+        if(segDist(p,a,t.b)<34&&mv>0.6){m.sand[sd]=Math.min(1,m.sand[sd]+mv/950);flakes(p);sScratch();base=true;if(m.sand[sd]>=1){pop(t.b.x,t.b.y-18,'반짝!');tone(1500,0.15,0.08,'sine');}}});}
+    mkPtr=p;mkLast=p;
+    if(base){$('mkBase').innerHTML=pfx('K',mkBase());mkStatus();}
+    mkDyn();
+  });
+  const end=()=>{
+    if(!mkPtr)return;const m=S.mk,p=mkPtr;
+    if(mkHold==='tape'){if(p.x>MK.P0&&p.x<MK.P1&&Math.abs(p.y-MK.Y)<60){m.tape=Math.max(MK.P0+30,Math.min(MK.P1-30,p.x));tone(700,0.08,0.06);}else m.tp={x:p.x,y:p.y};}
+    mkHold=null;mkPtr=null;save();renderSteps();mkRender();
+  };
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  mkRender();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||b.disabled)return;S.mk.sub=+b.dataset.mk;save();mkRender();});
+$('mkRedo').addEventListener('click',()=>{const m=S.mk,d=mkDefaults();
+  if(m.sub===0){Object.assign(m,d);}
+  else if(m.sub===1){m.turns=0;m.sand={L:0,R:0};m.sp=d.sp;}
+  else {m.sand={L:0,R:0};m.sp=d.sp;}
+  save();renderSteps();mkRender();});
+
+/* ================= 전기 회로 ================= */
+function canon(n){return n===1?[['B1+','L1','red'],['B1-','S1','black'],['S2','L2','black']]:[['B1+','L1','red'],['B2-','S1','black'],['S2','L2','black']];}
+const T1={'B1+':{x:64,y:96,d:[-0.55,0.84],name:'전지의 (+)극'},'B1-':{x:292,y:96,d:[0.9,0.44],name:'전지의 (−)극'}};
+const T2={'B1+':{x:38,y:96,d:[-0.18,0.98],name:'첫째 전지의 (+)극'},'B1-':{x:214,y:96,d:[-0.22,0.97],name:'첫째 전지의 (−)극'},
+          'B2+':{x:252,y:96,d:[0.22,0.97],name:'둘째 전지의 (+)극'},'B2-':{x:428,y:96,d:[0.9,0.44],name:'둘째 전지의 (−)극'}};
+const TC={'S1':{x:552,y:92,d:[-0.92,0.38],name:'스위치 왼쪽'},'S2':{x:738,y:150,d:[0.25,0.97],name:'스위치 아래쪽'}};
+const DOCK={x:226,y:64},CW=172,PILE={x:664,y:470};
+function cellOf(){if(!S.cell.w2)S.cell.w2={x:300,y:168,flip:false,dock:false};return S.cell.w2;}
+function placeB2(T,cs){const L={x:cs.x-2,y:cs.y+32,d:[-0.5,0.86]},Rt={x:cs.x+CW+2,y:cs.y+32,d:[0.9,0.44]};
+  Object.assign(T['B2+'],cs.flip?Rt:L);Object.assign(T['B2-'],cs.flip?L:Rt);}
+const leftEnd=cs=>cs.flip?'B2-':'B2+';
+function emPos(sid){if(!S.em[sid])S.em[sid]=sid==='c3'?{x:470,y:372}:{x:450,y:338};return S.em[sid];}
+function emTerms(cs){return {L1:{x:cs.x-150,y:cs.y-86,d:[-0.42,-0.91],name:'전자석 왼쪽 끝 (벗긴 부분)'},L2:{x:cs.x+152,y:cs.y-86,d:[0.42,-0.91],name:'전자석 오른쪽 끝 (벗긴 부분)'}};}
+const emEnds=cs=>({head:{x:cs.x-138,y:cs.y},tail:{x:cs.x+128,y:cs.y}});
+function emSvg(cx,cy,hot){
+  const s0=cx-112,s1=cx+124,rc=15,c0=cx-98,sp=2.02;
+  return `<g class="emgrab" data-em="1">${boltSvg(s0,s1,cy,11)}
+   <rect x="${cx-104}" y="${cy-13}" width="220" height="26" rx="2" fill="url(#GPaper)" stroke="#cfc5aa"/>
+   ${coilSvg(c0,sp,100,cy,rc,3)}<rect x="${c0-1}" y="${cy-rc-1}" width="${f(99*sp+6)}" height="${2*rc+2}" fill="url(#GCoilShade)"/>
+   ${hot?`<rect class="hot" x="${c0-4}" y="${cy-rc-4}" width="${f(99*sp+12)}" height="${2*rc+8}" rx="6" fill="#ff5a2a" opacity=".22"/>`:''}
+   <rect x="${s0-34}" y="${cy-28}" width="${s1-s0+40}" height="56" fill="transparent"/></g>
+   ${tailSvg({x:c0,y:cy-rc},{x:cx-150,y:cy-86},1,3.6)}${tailSvg({x:c0+99*sp+3,y:cy-rc},{x:cx+152,y:cy-86},1,3.6)}
+   <text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="14" font-weight="700" fill="#8f3518" font-family="sans-serif" pointer-events="none">전자석</text>`;
+}
+const wkey=sid=>sid==='c3'?'w3':'w'+nOf(sid);
+function wiresFor(n,k){k=k||'w'+n;const c=canon(n);
+  if(!S.lw[k]||S.lw[k].length!==c.length) S.lw[k]=k==='w3'&&!S.lw.w3reset?c.map(w=>({c:w[2],a:{t:w[0]},b:{t:w[1]}}))
+    :c.map((w,i)=>{const y=290+i*58;return {c:w[2],a:{x:52,y,d:[0.97,0.24]},b:{x:236,y,d:[-0.97,0.24]}};});
+  return S.lw[k];}
+const nOf=sid=>sid==='c2'?S.cur+1:1;
+function cinfo(sid){
+  const n=nOf(sid),k=wkey(sid),list=wiresFor(n,k),closed=!!S.sw[k];
+  let pairs=list.filter(w=>w.a.t&&w.b.t).map(w=>[w.a.t,w.b.t]);
+  const cs=n===2?cellOf():null; if(cs&&cs.dock) pairs.push(['B1-',leftEnd(cs)]);
+  if(sid==='c3'&&S.flip3) pairs=pairs.map(p=>p.map(t=>t==='B1+'?'B1-':t==='B1-'?'B1+':t));
+  const now=solve(pairs,closed,n),openV=solve(pairs,false,n).v,closedV=solve(pairs,true,n).v,allOn=list.every(w=>w.a.t&&w.b.t);
+  const want=n===1?1.5:3,ok=allOn&&Math.abs(closedV)===want&&openV===0;
+  return {n,k,list,pairs,closed,now,openV,closedV,allOn,ok,cs,flow:closed&&Math.abs(now.v)>0};
+}
+const stages={},CT={},RS={},msgs={},closedAt={};
+function ringHome(i){const a=i*2.39996,r=Math.sqrt((i+0.5)/26);return {x:PILE.x+Math.cos(a)*r*74,y:PILE.y+Math.sin(a)*r*22};}
+function updateRings(sid,quiet){
+  if(sid==='c3'){kickCompass();return {n:0};}
+  const I=cinfo(sid),st=RS[sid]||(RS[sid]={n:0,end:null,drop:false}),cs=emPos(sid),E=emEnds(cs);
+  const near=Object.entries(E).map(([k,p])=>[k,dist(p,PILE)]).sort((a,b)=>a[1]-b[1])[0],isNear=near[1]<108;
+  if(!I.flow){ if(st.n>0){st.drop=true;if(sid==='c1')S.tested.drop=true;} st.n=0;
+    if(isNear&&!I.closed&&I.ok&&sid==='c1'&&!S.tested.open){S.tested.open=true;save();renderQ1();} }
+  else if(st.n===0&&isNear){st.n=RINGS[I.n];st.end=near[0];st.drop=false;if(!quiet)sClink(st.n);
+    if(sid==='c1'){S.tested.closed=true;}else{S.res[I.n]=st.n;}save();if(sid==='c1')renderQ1();else{renderTabs3();renderQ2();}}
+  const svg=$(`stage_${sid}`).querySelector('svg'),rings=svg?svg.querySelectorAll('.iring'):[];
+  rings.forEach((g,i)=>{let p;
+    if(i<st.n){const e=E[st.end],col=i%4,row=Math.floor(i/4);p={x:e.x+(col-1.5)*17+(row%2?6:0)+(st.end==='head'?-6:6),y:e.y+21+row*15};g.classList.add('stuck');}
+    else{p=ringHome(i);g.classList.remove('stuck');}
+    g.style.transform=`translate(${f(p.x)}px,${f(p.y)}px)`;});
+  return st;
+}
+function cstatics(sid){
+  const I=cinfo(sid),cs=emPos(sid),hot=I.flow&&closedAt[I.k]&&(Date.now()-closedAt[I.k]>12000);
+  if(sid==='c3') return `${EMDEFS}${I.allOn?'':`<rect x="22" y="250" width="246" height="${I.list.length*58+30}" rx="14" fill="#eef3f6" stroke="#c3ced5" stroke-dasharray="6 5"/><text x="36" y="272" font-size="15" font-weight="700" fill="#6c7d87" font-family="sans-serif">전선 놓는 곳</text>`}
+   ${switchPart(548,40,I.closed,I.ok&&!I.closed&&S.cp.L.placed&&S.cp.R.placed)}
+   <g class="cellgrab" data-flip="1" role="button" tabindex="0" aria-label="전지 방향 바꾸기">${cell(70,64,220,'눌러서 전지 방향 바꾸기',S.flip3)}<rect x="62" y="64" width="236" height="64" fill="transparent"/></g>
+   ${['L','R'].map(k=>S.cp[k].placed?'':`<circle cx="${CSLOT[k].x}" cy="${CSLOT[k].y}" r="38" fill="rgba(21,151,173,.06)" stroke="#1597ad" stroke-width="2.5" stroke-dasharray="7 6"/><text x="${CSLOT[k].x}" y="${CSLOT[k].y+56}" text-anchor="middle" font-size="13" fill="#0b6f80" font-family="sans-serif">나침반 놓는 곳</text>`).join('')}
+   ${emSvg(cs.x,cs.y,hot)}
+   <text x="470" y="512" text-anchor="middle" font-size="13" fill="#8a989f" font-family="sans-serif">나침반을 끌어서 전자석의 양쪽 끝에 놓아요</text>`;
+  return `${EMDEFS}<rect x="22" y="250" width="246" height="${I.list.length*58+30}" rx="14" fill="#eef3f6" stroke="#c3ced5" stroke-dasharray="6 5"/>
+   <text x="36" y="272" font-size="15" font-weight="700" fill="#6c7d87" font-family="sans-serif">전선 놓는 곳</text>
+   ${switchPart(548,40,I.closed,I.ok&&!I.closed)}
+   ${I.n===1?cell(70,64,220):cell(40,64,CW,'첫째 전지',false,0,I.cs.dock?-12:0)+(I.cs.dock?'':`<rect x="${DOCK.x}" y="${DOCK.y}" width="${CW}" height="64" rx="10" fill="${CT.cellNear?'rgba(31,138,76,.18)':'rgba(21,151,173,.06)'}" stroke="${CT.cellNear?'#1f8a4c':'#1597ad'}" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${DOCK.x+CW/2}" y="${DOCK.y+38}" text-anchor="middle" font-size="14" fill="#0b6f80" font-family="sans-serif">둘째 전지를 여기에 붙여요</text>`)
+      +`<g class="cellgrab" data-cell="1" role="button" tabindex="0" aria-label="둘째 전지 (끌어서 옮기기, 눌러서 방향 바꾸기)">${cell(I.cs.x,I.cs.y,CW,I.cs.dock?'둘째 전지':'둘째 전지 · 끌어서 옮기고 눌러서 방향 바꾸기',I.cs.flip,I.cs.dock?14:0,0)}<rect x="${I.cs.x-8}" y="${I.cs.y}" width="${CW+16}" height="64" fill="transparent"/></g>`}
+   <ellipse cx="${PILE.x}" cy="${PILE.y+6}" rx="90" ry="30" fill="#33424c" opacity=".07"/>
+   <text x="${PILE.x}" y="${PILE.y-34}" text-anchor="middle" font-size="14" fill="#6c7d87" font-family="sans-serif">둥근 철 고리</text>
+   ${emSvg(cs.x,cs.y,hot)}`;
+}
+function termsFor(sid){const n=nOf(sid),T=JSON.parse(JSON.stringify(Object.assign({},n===1?T1:T2,TC,emTerms(emPos(sid)))));if(n===2)placeB2(T,cellOf());
+  if(sid==='c3'){T['B1+'].name=S.flip3?'전지 끼우개 왼쪽 (지금은 (−)극)':'전지의 (+)극';T['B1-'].name=S.flip3?'전지 끼우개 오른쪽 (지금은 (+)극)':'전지의 (−)극';}return T;}
+function buildCirc(sid){
+  const n=nOf(sid),T=termsFor(sid);
+  stages[sid]=Stage({el:$(`stage_${sid}`),P:'C'+sid,vb:[800,520],label:'전자석 실험대',T,
+    drop:()=>Object.keys(T).filter(k=>!(n===2&&cellOf().dock&&(k==='B1-'||k===leftEnd(cellOf())))),wires:()=>wiresFor(n,wkey(sid)),
+    statics:()=>cstatics(sid),
+    canDrop:(i,e,t)=>{const w=wiresFor(n,wkey(sid))[i],o=w[e==='a'?'b':'a'];if(o.t===t)return '한 전선의 두 집게를 같은 곳에 물리면 안 돼요. 다른 곳에 연결해 보세요.';return null;},
+    after:()=>{msgs[sid]='';save();stages[sid].statics();updateRings(sid);cstatus(sid);},
+    say:m=>{msgs[sid]=m;cstatus(sid,true);},
+    onLever:()=>ctoggle(sid)});
+  const svg=$(`stage_${sid}`).querySelector('svg');
+  const lr=document.createElementNS('http://www.w3.org/2000/svg','g');lr.setAttribute('pointer-events','none');
+  lr.innerHTML=Array.from({length:26},(_,i)=>`<g class="iring"><circle r="7.5" fill="none" stroke="#7d878e" stroke-width="3.2"/><circle r="7.5" fill="none" stroke="#f4f6f8" stroke-width="1.2" stroke-dasharray="6 50"/></g>`).join('');
+  if(sid!=='c3') svg.insertBefore(lr,svg.querySelector('.Lt'));
+  else {const lc=document.createElementNS('http://www.w3.org/2000/svg','g');lc.innerHTML=['L','R'].map(compassSvg).join('');svg.insertBefore(lc,svg.querySelector('.Lt'));placeCompasses();}
+  const lx=document.createElementNS('http://www.w3.org/2000/svg','g');lx.setAttribute('pointer-events','none');svg.appendChild(lx);
+  stages[sid].redraw();
+  svg.classList.add('nomotion');updateRings(sid,true);requestAnimationFrame(()=>requestAnimationFrame(()=>svg.classList.remove('nomotion')));
+  msgs[sid]='';cstatus(sid);
+  let drag=null;
+  svg.addEventListener('pointerdown',ev=>{
+    const p=svgPt(svg,ev),cp=ev.target.closest('[data-compass]');
+    if(cp&&sid==='c3'){ac();const k=cp.dataset.compass;drag={kind:'compass',k,ox:p.x-S.cp[k].x,oy:p.y-S.cp[k].y,sx:p.x,sy:p.y,moved:false};try{svg.setPointerCapture(ev.pointerId);}catch(_){} ev.preventDefault();return;}
+    const c=ev.target.closest('[data-cell]'),m=ev.target.closest('[data-em]');if(!c&&!m)return;ac();
+    if(c&&n===2){const cs=cellOf();drag={kind:'cell',ox:p.x-cs.x,oy:p.y-cs.y,sx:p.x,sy:p.y,moved:false};}
+    else if(m&&sid!=='c3'){const cs=emPos(sid);drag={kind:'em',ox:p.x-cs.x,oy:p.y-cs.y,sx:p.x,sy:p.y,moved:false};}
+    else return;
+    try{svg.setPointerCapture(ev.pointerId);}catch(_){} ev.preventDefault();
+  });
+  svg.addEventListener('pointermove',ev=>{
+    if(!drag)return;const p=svgPt(svg,ev);
+    if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<6)return;drag.moved=true;
+    if(drag.kind==='compass'){const c=S.cp[drag.k];c.placed=false;c.x=Math.max(40,Math.min(760,p.x-drag.ox));c.y=Math.max(40,Math.min(490,p.y-drag.oy));
+      c.near=dist(c,CSLOT[drag.k])<45;placeCompasses();lx.innerHTML=hand(p.x+16,p.y+12,[0.45,0.89]);kickCompass();return;}
+    if(drag.kind==='cell'){const cs=cellOf();cs.dock=false;cs.x=Math.max(16,Math.min(780-CW,p.x-drag.ox));cs.y=Math.max(24,Math.min(300,p.y-drag.oy));
+      CT.cellNear=Math.abs(cs.x-DOCK.x)<70&&Math.abs(cs.y-DOCK.y)<60;placeB2(T,cs);stages[sid].redraw();}
+    else{const cs=emPos(sid);cs.x=Math.max(200,Math.min(640,p.x-drag.ox));cs.y=Math.max(200,Math.min(452,p.y-drag.oy));
+      const et=emTerms(cs);Object.assign(T.L1,et.L1);Object.assign(T.L2,et.L2);stages[sid].redraw();
+      lx.innerHTML=hand(p.x+6,p.y+6,[0.45,0.89]);updateRings(sid);cstatus(sid);}
+  });
+  const end=()=>{
+    if(!drag)return;const d=drag;drag=null;lx.innerHTML='';
+    if(d.kind==='compass'){const c=S.cp[d.k];if(dist(c,CSLOT[d.k])<45){c.x=CSLOT[d.k].x;c.y=CSLOT[d.k].y;c.placed=true;tone(800,0.06,0.06);}
+      delete c.near;save();stages[sid].statics();placeCompasses();kickCompass();cstatus(sid);return;}
+    if(d.kind==='cell'){const cs=cellOf();
+      if(!d.moved){cs.flip=!cs.flip;msgs[sid]=`둘째 전지의 방향을 바꿨어요. 지금은 왼쪽이 ${cs.flip?'(−)극':'(+)극'}이에요.`;}
+      else if(CT.cellNear){cs.x=DOCK.x;cs.y=DOCK.y;cs.dock=true;msgs[sid]='';}
+      CT.cellNear=false;placeB2(T,cs);save();stages[sid].redraw();updateRings(sid);cstatus(sid,!!msgs[sid]);}
+    else{save();updateRings(sid);cstatus(sid);}
+  };
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('click',ev=>{if(sid==='c3'&&ev.target.closest('[data-flip]'))flipBattery();});
+  svg.addEventListener('keydown',ev=>{if(sid==='c3'&&(ev.key==='Enter'||ev.key===' ')&&ev.target.closest('[data-flip]')){ev.preventDefault();flipBattery();}
+    if((ev.key==='Enter'||ev.key===' ')&&ev.target.closest('[data-cell]')){ev.preventDefault();const cs=cellOf();
+    if(!cs.dock){cs.x=DOCK.x;cs.y=DOCK.y;cs.dock=true;}else cs.flip=!cs.flip;placeB2(T,cs);save();stages[sid].redraw();cstatus(sid);}});
+}
+function ctoggle(sid){
+  ac();const I=cinfo(sid);
+  if(!I.closed&&!I.allOn){msgs[sid]='먼저 전선을 모두 연결한 다음 스위치를 닫아요.';cstatus(sid,true);return;}
+  S.sw[I.k]=!I.closed;closedAt[I.k]=S.sw[I.k]?Date.now():0;save();tone(S.sw[I.k]?520:380,0.06,0.07,'square');
+  stages[sid].statics();updateRings(sid);cstatus(sid);
+}
+function cstatus(sid,keep){
+  if(sid==='c3')return c3status(keep);
+  const I=cinfo(sid),st=RS[sid]||{n:0},sc=sid==='c1';let m='';
+  $(`sw_${sid}`).textContent=I.closed?'스위치 열기':'스위치 닫기';$(`sw_${sid}`).classList.toggle('pulse',I.ok&&!I.closed&&(sc?S.tested.open||st.drop:true));
+  const on=I.list.filter(w=>w.a.t&&w.b.t).length;
+  if(keep&&msgs[sid]) m=`<b>${msgs[sid]}</b>`;
+  else if(I.n===2&&!I.cs.dock) m=`먼저 <b>둘째 전지를 끌어서</b> 첫째 전지 오른쪽 점선 자리에 붙여 보세요. 한 전지의 (+)극을 다른 전지의 (−)극에 연결해요. (둘째 전지를 톡 누르면 방향이 바뀌어요)`;
+  else if(!I.allOn) m=`교과서 사진을 보고 전선의 집게를 <b>끌어서</b> 점선 동그라미에 놓아 보세요. 전자석 쪽은 <b>코팅을 벗긴 끝부분</b>에 물려요. (양쪽 집게를 모두 물린 전선 <b>${on} / ${I.list.length}개</b>)`;
+  else if(I.now.short) m=`<b>앗! 전지의 (+)극과 (−)극이 전선으로 바로 이어졌어요.</b> 위험해요. 집게를 옮겨 보세요.`;
+  else if(!I.ok){
+    if(I.openV!==0) m=`<b>스위치를 열어도 전기가 흘러요.</b> 스위치도 전기 회로에 넣어 연결해 보세요.`;
+    else if(I.n===2&&Math.abs(I.closedV)===1.5) m=`<b>전지 하나만 연결되었어요.</b> 두 전지가 모두 이어지게 연결해 보세요.`;
+    else if(I.n===2&&I.cs.flip) m=`<b>두 전지의 연결을 살펴보세요.</b> 둘째 전지를 톡 눌러 방향을 바꿔 보세요.`;
+    else m=`교과서 사진과 다르게 연결된 곳이 있어요. 비교해 보고 집게를 옮겨 보세요. 어렵다면 ‘힌트 보기’를 눌러요.`;}
+  else if(!I.closed){
+    if(st.drop) m=`<b>스위치를 열었더니 붙어 있던 철 고리가 떨어졌어요.</b>`+(sc?'':' 다시 스위치를 닫아 실험할 수 있어요.');
+    else if(sc&&!S.tested.open) m=`<b>연결을 마쳤어요!</b> 스위치를 닫기 전에, 먼저 <b>전자석을 끌어서</b> 끝부분을 둥근 철 고리에 가까이 가져가 보세요.`;
+    else if(sc) m=`스위치를 닫기 전에는 철 고리가 어떻게 되나요? 이제 <b>스위치를 닫고</b> 다시 가까이 가져가 보세요.`;
+    else m=`<b>연결을 마쳤어요!</b> 스위치를 닫고, 전자석을 끌어서 끝부분을 철 고리에 가까이 가져가 보세요.`;}
+  else if(st.n>0) m=sc?`<b>둥근 철 고리가 전자석의 끝부분에 붙었어요!</b> 이제 스위치를 열면 어떻게 되는지 살펴보세요.`
+      :`<b>둥근 철 고리가 전자석의 끝부분에 붙었어요.</b> 붙은 철 고리가 몇 개인지 세어 아래에 써 보세요. (전자석을 철 고리 더미에서 살짝 떼면 세기 쉬워요)`;
+  else m=`스위치를 닫았어요. <b>전자석을 끌어서</b> 끝부분을 둥근 철 고리 더미에 가까이 가져가 보세요.`;
+  if(!doneC()&&sc) m+=`<br><span class="hint">전자석 만들기를 아직 다 하지 않았어요. 앞 단계에서 직접 만들어 보면 더 좋아요.</span>`;
+  $(`status_${sid}`).innerHTML=m;
+}
+function chint(sid){
+  const I=cinfo(sid),c=canon(I.n),have=I.pairs.map(p=>[p[0],p[1]].sort().join('|')),T=termsFor(sid);
+  if(I.n===2&&!I.cs.dock){msgs[sid]='둘째 전지를 끌어서 첫째 전지 오른쪽 점선 자리에 붙여요. 첫째 전지의 (−)극에 둘째 전지의 (+)극이 닿아야 해요.';cstatus(sid,true);return;}
+  if(I.n===2&&I.cs.flip){msgs[sid]='둘째 전지의 방향이 반대예요. 둘째 전지를 톡 눌러 방향을 바꿔 보세요.';cstatus(sid,true);return;}
+  const miss=c.find(w=>!have.includes([w[0],w[1]].sort().join('|')));
+  if(!miss){msgs[sid]=I.closed?'잘 연결되어 있어요!':'연결은 다 됐어요. 스위치를 닫아 보세요.';cstatus(sid,true);return;}
+  stages[sid].hint([miss[0],miss[1]]);
+  msgs[sid]=`반짝이는 두 곳(${T[miss[0]].name}, ${T[miss[1]].name})을 전선으로 이어 보세요.`+(have.length>=c.length+(I.n===2?1:0)?' 다른 곳에 물린 집게를 옮겨 와요.':'');cstatus(sid,true);
+}
+['c1','c2','c3'].forEach(sid=>{
+  $(`sw_${sid}`).addEventListener('click',()=>ctoggle(sid));
+  $(`hint_${sid}`).addEventListener('click',()=>chint(sid));
+  $(`reset_${sid}`).addEventListener('click',()=>{const n=nOf(sid),k=wkey(sid);delete S.lw[k];if(k==='w3')S.lw.w3reset=true;S.sw[k]=false;if(n===2)delete S.cell.w2;delete S.em[sid];
+    if(sid==='c3'){S.cp=cpDefaults();S.flip3=false;}RS[sid]={n:0,end:null,drop:false};save();buildCirc(sid);});
+});
+setInterval(()=>{['c1','c2','c3'].forEach(sid=>{const I=cinfo(sid),w=$(`warn_${sid}`);if(!w)return;const hot=I.flow&&closedAt[I.k]&&(Date.now()-closedAt[I.k]>12000);
+  if(hot!==!w.hidden){w.hidden=!hot;if(stages[sid])stages[sid].statics();}});},1000);
+
+/* ================= 문제 ================= */
+function choiceBtns(opts,selected,attr,graded,answer,dis){
+  return opts.map(o=>{const on=selected===o;let cls='choice';if(graded&&on)cls+=o===answer?' right':' wrong';
+    return `<button type="button" class="${cls}" ${attr}="${esc(o)}" aria-pressed="${on}" ${dis?'disabled':''}>${esc(o)}</button>`;}).join('');
+}
+const Q1=[{k:'a',pre:'• 스위치를 닫기 전에는 전자석의 끝부분에 둥근 철 고리가',opts:['붙습니다','붙지 않습니다'],ans:'붙지 않습니다',post:'.'},
+ {k:'b',pre:'• 스위치를 닫은 뒤에는 전자석의 끝부분에 둥근 철 고리가',opts:['붙습니다','붙지 않습니다'],ans:'붙습니다',post:'.'},
+ {k:'c',pre:'➜ 전자석은',opts:['항상','전기가 흐를 때만'],ans:'전기가 흐를 때만',post:'자석의 성질이 나타납니다.'}];
+function renderQ1(){
+  const ready=S.tested.open&&S.tested.closed;
+  $('q1Body').innerHTML=Q1.map(q=>`<div class="sentence">${q.pre} ( <span class="blank">${choiceBtns(q.opts,S.q1[q.k],'data-q1="'+q.k+'" data-v',S.q1g,q.ans,!ready)}</span> )${q.post==='.'?'.':' '+q.post}</div>`).join('');
+  $('q1Lock').innerHTML=ready?'두 실험 결과를 떠올리며 알맞은 것을 골라요.':`실험대에서 두 가지를 모두 해 보면 고를 수 있어요: ${S.tested.open?'✓':'○'} 스위치를 닫기 전 가까이 하기 · ${S.tested.closed?'✓':'○'} 스위치를 닫은 뒤 가까이 하기`;
+  $('q1Grade').disabled=!ready;
+  if(S.q1g){const r=Q1.filter(q=>S.q1[q.k]===q.ans).length;
+    $('q1Fb').innerHTML=`<div class="fb ${r===3?'ok':'bad'}"><span class="ox ${r===3?'o':'x'}">${r===3?'O':'X'}</span>${r===3?'모두 맞았어요! 전자석은 스위치를 닫아 전기가 흐를 때만 철 고리를 끌어당겨요.':`${r} / 3개 맞았어요. 빨간 칸을 다시 생각해 보세요. 스위치를 열었을 때와 닫았을 때 철 고리는 어떻게 되었나요?`}</div>`;}
+  else $('q1Fb').innerHTML='';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q1]');if(!b||b.disabled)return;S.q1[b.dataset.q1]=b.dataset.v;S.q1g=false;save();renderQ1();renderSteps();});
+$('q1Grade').addEventListener('click',()=>{if(Q1.some(q=>!S.q1[q.k])){$('q1Fb').innerHTML='<div class="fb bad">세 칸을 모두 골라 주세요.</div>';return;}S.q1g=true;save();renderQ1();renderSteps();});
+
+const SETUPS=[{name:'전지 한 개',full:'전자석에 전지 한 개를 연결했을 때',img:'data:image/jpeg;base64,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'},{name:'전지 두 개 (직렬)',full:'전자석에 전지 두 개를 직렬연결했을 때',img:'data:image/jpeg;base64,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'}];
+function renderTabs3(){
+  $('tabs3').innerHTML=SETUPS.map((s,i)=>`<button type="button" role="tab" data-setup3="${i}" aria-selected="${S.cur===i}" ${i===1&&S.res[1]===undefined?'disabled':''}>${s.name}${S.res[i+1]!==undefined?' <span class="tick">✓</span>':''}</button>`).join('');
+  $('ref3').src=SETUPS[S.cur].img;$('cap3').textContent='교과서 사진 · '+SETUPS[S.cur].full;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-setup3]');if(!b||b.disabled)return;S.cur=+b.dataset.setup3;save();renderTabs3();buildCirc('c2');});
+const Q2OPTS=['세기가 세집니다','세기가 약해집니다','세기가 변하지 않습니다'];
+function renderQ2(){
+  [1,2].forEach(n=>{const inp=$(`cnt${n}`),r=S.res[n];inp.disabled=r===undefined;if(document.activeElement!==inp)inp.value=S.cnt[n]??'';
+    const box=$(`cntFb${n}`);box.className='cntfb';box.textContent=r===undefined?'실험하면 쓸 수 있어요':'';
+    if(S.q2g&&r!==undefined){const ok=+S.cnt[n]===r;box.className='cntfb '+(ok?'ok':'bad');box.textContent=ok?'O 맞아요':'X 다시 세어 보세요';}});
+  $('q2Choices').innerHTML=choiceBtns(Q2OPTS,S.q2,'data-q2',S.q2g,Q2OPTS[0],S.res[1]===undefined||S.res[2]===undefined);
+  if(S.q2g){const a=+S.cnt[1]===S.res[1],b=+S.cnt[2]===S.res[2],c=S.q2===Q2OPTS[0],all=a&&b&&c;
+    $('q2Fb').innerHTML=`<div class="fb ${all?'ok':'bad'}"><span class="ox ${all?'o':'x'}">${all?'O':'X'}</span>${all?`모두 맞았어요! 전지 한 개일 때 ${S.res[1]}개, 두 개를 직렬연결했을 때 ${S.res[2]}개가 붙었어요. 전자석은 직렬연결한 전지의 개수가 많을수록 세기가 세져요.`
+      :`${!a||!b?'붙은 철 고리의 개수를 다시 세어 보세요. 실험대에서 전자석을 철 고리 더미에서 떼면 세기 쉬워요. ':''}${!c?'전지 한 개일 때와 두 개일 때 붙은 철 고리의 개수를 비교해 보세요.':''}`}</div>`;}
+  else $('q2Fb').innerHTML='';
+}
+[1,2].forEach(n=>$(`cnt${n}`).addEventListener('input',e=>{S.cnt[n]=e.target.value;S.q2g=false;save();renderSteps();$('q2Fb').innerHTML='';[1,2].forEach(k=>{$(`cntFb${k}`).className='cntfb';$(`cntFb${k}`).textContent='';});}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q2]');if(!b||b.disabled)return;S.q2=b.dataset.q2;S.q2g=false;save();renderQ2();renderSteps();});
+$('q2Grade').addEventListener('click',()=>{if(S.res[1]===undefined||S.res[2]===undefined){$('q2Fb').innerHTML='<div class="fb bad">전지 한 개, 두 개 실험을 모두 해 주세요.</div>';return;}
+  if(!S.cnt[1]||!S.cnt[2]||!S.q2){$('q2Fb').innerHTML='<div class="fb bad">철 고리 개수 두 칸과 마지막 문장을 모두 채워 주세요.</div>';return;}
+  S.q2g=true;save();renderQ2();renderSteps();});
+
+/* ================= 나침반 실험 ================= */
+const CSLOT={L:{x:284,y:372},R:{x:648,y:372}};
+const NS={L:{a:-90,v:0},R:{a:-90,v:0}};let cpRAF=0,cpMoving=false;
+function compassSvg(k){
+  return `<g class="compass" data-compass="${k}" id="cp_${k}" role="button" tabindex="0" aria-label="${k==='L'?'왼쪽':'오른쪽'} 나침반 (끌어서 옮기기)">
+   <circle r="44" fill="transparent"/>
+   <circle class="cpnear" r="42" fill="none" stroke="#1f8a4c" stroke-width="3"/>
+   <circle r="34" fill="#eef1f3" stroke="#59636a" stroke-width="4" filter="url(#Cc3Shadow)"/>
+   <circle r="28" fill="#ffffff" stroke="#c3ccd2"/>
+   ${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0 -28 V${a%90?-24:-22}" stroke="#9aa6ae" stroke-width="1.4" transform="rotate(${a})"/>`).join('')}
+   <text y="-38" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2f36" font-family="sans-serif">N</text>
+   <g class="needle" transform="rotate(${f(NS[k].a)})"><path d="M23 0 L0 -5.5 L0 5.5 Z" fill="#d8343a"/><path d="M-23 0 L0 -5.5 L0 5.5 Z" fill="#dfe6ec" stroke="#9aa6ae" stroke-width=".8"/></g>
+   <circle r="3.2" fill="#59636a"/></g>`;
+}
+function placeCompasses(){['L','R'].forEach(k=>{const el=$('cp_'+k);if(!el)return;const c=S.cp[k];el.setAttribute('transform',`translate(${f(c.x)} ${f(c.y)})`);el.classList.toggle('near',!!c.near);});}
+function cpTarget(k,I){if(!S.cp[k].placed||!I.flow)return -90;return I.now.v>0?0:180;}
+function kickCompass(){if(!cpRAF)cpRAF=requestAnimationFrame(stepCp);}
+function stepCp(){
+  cpRAF=0;const I=cinfo('c3');let moving=false;
+  ['L','R'].forEach(k=>{const n=NS[k],t=cpTarget(k,I),diff=((t-n.a)%360+540)%360-180;
+    n.v+=diff*0.011;n.v*=0.945;n.a+=n.v;if(Math.abs(diff)>0.4||Math.abs(n.v)>0.03)moving=true;else{n.a=t;n.v=0;}
+    const el=$('cp_'+k);if(el)el.querySelector('.needle').setAttribute('transform',`rotate(${f(n.a)})`);});
+  const was=cpMoving;cpMoving=moving;
+  if(moving){cpRAF=requestAnimationFrame(stepCp);if(!was)c3status();return;}
+  if(S.cp.L.placed&&S.cp.R.placed&&I.flow&&I.ok){const ph=S.flip3?'post':'pre';
+    if(!S.obs[ph]){S.obs[ph]=true;S.obsDir[ph]=I.now.v>0?0:180;save();renderQ3();renderSteps();tone(1200,0.12,0.06,'sine');}}
+  if(was)c3status();
+}
+function flipBattery(){
+  ac();S.flip3=!S.flip3;save();tone(600,0.07,0.06);
+  if(stages.c3){stages.c3.statics();}kickCompass();
+  msgs.c3=`전지의 방향을 바꿨어요. 지금은 왼쪽이 ${S.flip3?'(−)극':'(+)극'}이에요.`+(S.sw.w3?' 나침반 바늘을 살펴보세요.':' 스위치를 닫고 나침반 바늘을 관찰해요.');c3status(true);
+}
+$('flip_c3').addEventListener('click',flipBattery);
+function c3status(keep){
+  const I=cinfo('c3'),both=S.cp.L.placed&&S.cp.R.placed,ph=S.flip3?'바꾼 뒤':'바꾸기 전';let m;
+  $('sw_c3').textContent=I.closed?'스위치 열기':'스위치 닫기';$('sw_c3').classList.toggle('pulse',I.ok&&!I.closed&&both);
+  $('phase_c3').textContent=`지금: 전지의 방향을 ${ph}`;$('phase_c3').classList.toggle('after',S.flip3);
+  const on=I.list.filter(w=>w.a.t&&w.b.t).length;
+  if(keep&&msgs.c3) m=`<b>${msgs.c3}</b>`;
+  else if(!I.allOn) m=`전선의 집게를 <b>끌어서</b> 점선 동그라미에 놓아 전기 회로를 만들어요. (양쪽 집게를 모두 물린 전선 <b>${on} / ${I.list.length}개</b>)`;
+  else if(I.now.short) m=`<b>앗! 전지의 (+)극과 (−)극이 전선으로 바로 이어졌어요.</b> 위험해요. 집게를 옮겨 보세요.`;
+  else if(!I.ok) m=`교과서 사진과 다르게 연결된 곳이 있어요. 어렵다면 ‘힌트 보기’를 눌러요.`;
+  else if(!both) m=`<b>③ 나침반 두 개를 끌어서</b> 전자석의 양쪽 끝(점선 동그라미)에 놓아요. 지금은 나침반 바늘이 북쪽(N)을 가리키고 있어요.`;
+  else if(!I.closed) m=S.flip3?(S.obs.post?`전지의 방향을 바꾼 뒤의 관찰을 마쳤어요. 아래 칸을 채워요.`:`전지의 방향을 바꿨어요. 이제 <b>스위치를 닫고</b> 나침반 바늘을 관찰해요.`)
+      :(S.obs.pre?`관찰을 마쳤어요. 이제 <b>전지를 톡 눌러 방향을 바꾼 뒤</b> 다시 스위치를 닫아 보세요.`:`나침반을 놓았어요. <b>스위치를 닫고</b> 나침반 바늘의 움직임을 관찰해요.`);
+  else if(cpMoving) m=`<b>나침반 바늘이 움직이고 있어요.</b> 바늘의 움직임이 완전히 멈출 때까지 기다려요.`;
+  else m=`<b>바늘이 멈췄어요!</b> 두 나침반 바늘의 <b>빨간 쪽</b>이 가리키는 방향을 보고, 아래 ‘전지의 방향을 ${ph}’ 칸에 붙임딱지를 붙이고 극을 골라요.`+(!S.flip3&&S.obs.pre&&!S.obs.post?' 다 했으면 스위치를 열고 전지의 방향을 바꿔 봐요.':'');
+  $('status_c3').innerHTML=m;
+}
+
+/* ---- 붙임딱지·극 기록 ---- */
+const ANG={R:0,L:180,U:-90,D:90},STKS=['U','R','D','L'],STKNAME={U:'위쪽',R:'오른쪽',D:'아래쪽',L:'왼쪽'};
+let selStk=null;
+function stickerSvg(d){return `<svg viewBox="-30 -30 60 60" class="stk" aria-hidden="true"><circle r="27" fill="#fffbe8" stroke="#c9a227" stroke-width="2"/><g transform="rotate(${ANG[d]})"><path d="M22 0 L0 -6 L0 6 Z" fill="#d8343a"/><path d="M-22 0 L0 -6 L0 6 Z" fill="#dfe6ec" stroke="#9aa6ae" stroke-width="1"/></g><circle r="3" fill="#59636a"/></svg>`;}
+function emMini(){
+  let s='';for(let i=0;i<46;i++)s+=`M${30+i*4} 13 L${32+i*4} 27`;
+  return `<svg viewBox="0 0 240 40" class="emmini" aria-hidden="true"><path d="M30 2 L22 -6 M210 2 L218 -6" stroke="#c76b3c" stroke-width="2"/>
+   <rect x="20" y="15" width="200" height="10" rx="2" fill="#b9c2c9" stroke="#6f7a82"/><path d="M22 13 Q10 13 10 20 Q10 27 22 27 Z" fill="#b9c2c9" stroke="#6f7a82"/>
+   <path d="${s}" stroke="#9b3d1e" stroke-width="3.4" stroke-linecap="round"/><path d="M30 13 L30 2 M213 13 L213 2" stroke="#9b3d1e" stroke-width="2"/></svg>`;}
+function answersFor(ph){const d=S.obsDir[ph];if(d===undefined)return null;return d===0?{stk:'R',L:'S',R:'N'}:{stk:'L',L:'N',R:'S'};}
+function recBlock(ph,view){
+  const ready=!!S.obs[ph],A=answersFor(ph),g=S.q3g&&!view;
+  const slot=k=>{const v=S.stk[ph][k];let cls='slot';if(g&&A&&v)cls+=v===A.stk?' right':' wrong';
+    if(view) return `<div class="${cls}">${v?stickerSvg(v):''}</div>`;
+    return `<button type="button" class="${cls}" data-slot="${ph}:${k}" ${ready?'':'disabled'} aria-label="${k==='L'?'왼쪽':'오른쪽'} 붙임딱지 붙이는 곳">${v?stickerSvg(v):'<span>붙임딱지<br>붙이는 곳</span>'}</button>`;};
+  const pole=k=>{if(view)return `<div class="polebox"><b>${S.pole[ph][k]||'&nbsp;'}</b><span>극</span></div>`;
+    return `<div class="polebox">${['N','S'].map(o=>{const on=S.pole[ph][k]===o;let cls='choice';if(g&&A&&on)cls+=o===A[k]?' right':' wrong';
+      return `<button type="button" class="${cls}" data-pole="${ph}:${k}" data-v="${o}" aria-pressed="${on}" ${ready?'':'disabled'}>${o}</button>`;}).join('')}<span>극</span></div>`;};
+  return `<div class="rec ${ph} ${view?'view':''}"><div class="rechead">전자석에 연결한 전지의 방향을 ${ph==='pre'?'바꾸기 전':'바꾼 뒤'}</div>
+    <div class="recrow">${slot('L')}<div class="recmid">${emMini()}<div class="poles">${pole('L')}${pole('R')}</div></div>${slot('R')}</div>
+    ${ready||view?'':`<p class="hint" style="margin:0">${ph==='pre'?'실험대에서 스위치를 닫고 바늘이 멈추면 쓸 수 있어요.':'전지의 방향을 바꾼 뒤 스위치를 닫고 바늘이 멈추면 쓸 수 있어요.'}</p>`}</div>`;
+}
+const Q3OPTS=['전자석의 극이 바뀝니다','전자석의 극이 바뀌지 않습니다','전자석의 세기가 세집니다'];
+function renderQ3(){
+  $('stkTray').innerHTML=STKS.map(d=>`<button type="button" class="stkbtn" data-stk="${d}" aria-pressed="${selStk===d}" aria-label="바늘의 빨간 쪽이 ${STKNAME[d]}을 가리키는 붙임딱지">${stickerSvg(d)}</button>`).join('');
+  $('recPre').innerHTML=recBlock('pre');$('recPost').innerHTML=recBlock('post');
+  const ready=S.obs.pre&&S.obs.post;
+  $('q3Choices').innerHTML=choiceBtns(Q3OPTS,S.q3,'data-q3',S.q3g,Q3OPTS[0],!ready);
+  if(S.q3g){const r=q3Items(),ok=r.filter(Boolean).length,all=ok===r.length;
+    $('q3Fb').innerHTML=`<div class="fb ${all?'ok':'bad'}"><span class="ox ${all?'o':'x'}">${all?'O':'X'}</span>${all?'모두 맞았어요! 전지의 방향을 바꾸니 나침반 바늘이 반대쪽을 가리켰어요. 전자석은 연결한 전지의 방향을 반대로 바꾸면 극이 바뀌어요.'
+      :`${r.length}개 중 ${ok}개 맞았어요. 빨간 칸을 다시 살펴보세요. 나침반 바늘의 빨간 쪽(N극)은 전자석의 S극 쪽을 가리켜요.`}</div>`;}
+}
+function q3Items(){const out=[];['pre','post'].forEach(ph=>{const A=answersFor(ph);['L','R'].forEach(k=>{out.push(!!A&&S.stk[ph][k]===A.stk);out.push(!!A&&S.pole[ph][k]===A[k]);});});out.push(S.q3===Q3OPTS[0]);return out;}
+document.addEventListener('click',e=>{
+  let b;
+  if((b=e.target.closest('[data-stk]'))){selStk=selStk===b.dataset.stk?null:b.dataset.stk;renderQ3();}
+  else if((b=e.target.closest('[data-slot]'))&&!b.disabled){const [ph,k]=b.dataset.slot.split(':');
+    if(selStk){S.stk[ph][k]=selStk;tone(900,0.05,0.05);}else if(S.stk[ph][k])delete S.stk[ph][k];
+    else{$('q3Fb').innerHTML='<div class="fb bad">먼저 위에서 붙일 붙임딱지를 골라요.</div>';return;}
+    S.q3g=false;save();renderQ3();renderSteps();}
+  else if((b=e.target.closest('[data-pole]'))&&!b.disabled){const [ph,k]=b.dataset.pole.split(':');S.pole[ph][k]=b.dataset.v;S.q3g=false;save();renderQ3();renderSteps();}
+  else if((b=e.target.closest('[data-q3]'))&&!b.disabled){S.q3=b.dataset.q3;S.q3g=false;save();renderQ3();renderSteps();}
+});
+$('q3Grade').addEventListener('click',()=>{
+  if(!S.obs.pre||!S.obs.post){$('q3Fb').innerHTML='<div class="fb bad">전지의 방향을 바꾸기 전과 바꾼 뒤를 모두 관찰해 주세요.</div>';return;}
+  const miss=['pre','post'].some(ph=>['L','R'].some(k=>!S.stk[ph][k]||!S.pole[ph][k]));
+  if(miss||!S.q3){$('q3Fb').innerHTML='<div class="fb bad">붙임딱지 네 곳, 극 네 칸, 마지막 문장을 모두 채워 주세요.</div>';return;}
+  S.q3g=true;save();renderQ3();renderSteps();});
+
+/* ================= 정리해요 ================= */
+const MODEL='공통점: 전자석과 영구 자석은 모두 철로 된 물체를 끌어당기고, N극과 S극이 있습니다.\n차이점: 영구 자석은 항상 자석의 성질이 있지만, 전자석은 전기가 흐를 때만 자석의 성질이 나타납니다. 영구 자석은 세기와 극을 바꿀 수 없지만, 전자석은 직렬연결한 전지의 개수를 달리해 세기를 바꿀 수 있고, 전지의 방향을 바꾸어 극을 바꿀 수 있습니다.';
+function renderSummary(){
+  if($('summary').value!==S.summary) $('summary').value=S.summary;
+  const pa=answersFor('pre'),pb=answersFor('post');
+  $('sumTable').innerHTML=`<thead><tr><th scope="col">실험</th><th scope="col">결과</th></tr></thead><tbody>
+   <tr><th scope="row">스위치를 닫기 전 / 닫은 뒤</th><td>${S.tested.open&&S.tested.closed?'닫기 전에는 철 고리가 붙지 않고, 닫은 뒤에는 붙었어요.':'<span class="hint">아직 안 함</span>'}</td></tr>
+   <tr><th scope="row">붙은 둥근 철 고리 (전지 한 개 / 두 개)</th><td>${S.res[1]===undefined?'<span class="hint">아직 안 함</span>':S.res[1]+'개'} / ${S.res[2]===undefined?'<span class="hint">아직 안 함</span>':S.res[2]+'개'}</td></tr>
+   <tr><th scope="row">전자석의 극 (방향 바꾸기 전 → 바꾼 뒤)</th><td>${pa&&pb?`왼쪽 끝 ${pa.L}극 → ${pb.L}극, 오른쪽 끝 ${pa.R}극 → ${pb.R}극`:'<span class="hint">아직 안 함</span>'}</td></tr></tbody>`;
+  if(S.sumShown){const t=S.summary.replace(/\s/g,'');
+    const item=(ok,txt)=>`<li>${ok?'<b style="color:var(--ok)">✓</b>':'<span style="color:var(--muted)">○</span>'} ${txt}</li>`;
+    $('sumFb').innerHTML=`<div class="panel qblock"><b style="font-family:var(--display);font-weight:400;font-size:1.1rem">내 답에 이런 내용이 들어 있나요?</b>
+     <ul style="margin:0;padding-left:1em;list-style:none;display:flex;flex-direction:column;gap:4px">
+      ${item(/공통|같은점|모두|둘다/.test(t)||(/철/.test(t)&&/끌어/.test(t)),'공통점: 철로 된 물체를 끌어당기고 N극과 S극이 있어요.')}
+      ${item(/흐를때|흐르면|흐를때만/.test(t),'차이점: 전자석은 전기가 흐를 때만 자석의 성질이 나타나요.')}
+      ${item(/세기/.test(t),'차이점: 전자석은 세기를 바꿀 수 있어요.')}
+      ${item(/극/.test(t)&&/바뀌|바꿀|바꾸/.test(t),'차이점: 전자석은 극을 바꿀 수 있어요.')}</ul>
+     <div class="model"><b>예시 답</b><br>${MODEL.replace(/\n/g,'<br>')}</div><span class="hint">스스로 확인하는 문항이에요. 예시 답과 비교해서 빠진 내용을 보충해 보세요.</span></div>`;}
+  else $('sumFb').innerHTML='';
+}
+$('summary').addEventListener('input',e=>{S.summary=e.target.value;save();});
+$('sumCheck').addEventListener('click',()=>{if(!S.summary.trim()){$('sumFb').innerHTML='<div class="fb bad">먼저 내 생각을 써 보세요.</div>';return;}S.sumShown=true;save();renderSummary();renderSteps();});
+
+/* ================= 탐구 보고서 ================= */
+const SE=[['지식·이해','전자석을 만드는 방법을 알고, 전자석의 성질을 설명할 수 있어요.'],['과정·기능','전자석의 성질을 영구 자석의 성질과 비교할 수 있어요.'],['가치·태도','전자석의 성질을 탐색하는 활동에 흥미를 가지고 참여했어요.']];
+const FACES=[['잘함','M8 14 Q12 18 16 14'],['보통','M8 15 H16'],['노력할래요','M8 16 Q12 12.5 16 16']];
+function renderReport(){
+  ['ban','bun','name','proc','learn'].forEach(k=>{const el=$('rep_'+k);if(el&&document.activeElement!==el)el.value=S.rep[k]||'';});
+  const c=n=>S.cnt[n]?esc(S.cnt[n]):'';
+  $('repResult').innerHTML=`<div class="repsec"><b class="repn">1</b> 전자석의 한쪽 끝부분에 붙는 둥근 철 고리의 개수</div>
+    <div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">전자석에 전지 한 개를 연결했을 때</th><th scope="col">전자석에 전지 두 개를 직렬연결했을 때</th></tr></thead>
+    <tbody><tr><td>${c(1)} (개)</td><td>${c(2)} (개)</td></tr></tbody></table></div>
+    <div class="repsec"><b class="repn">2</b> 전자석의 양쪽 끝에 놓인 나침반 바늘의 방향과 극</div>
+    <div class="recgrid">${recBlock('pre',true)}${recBlock('post',true)}</div>
+    <p class="hint" style="margin:0">탐구 결과는 앞의 실험에서 내가 쓴 답으로 채워져요.</p>`;
+  $('selfEval').innerHTML=SE.map((s,i)=>`<div class="se"><span class="k">${s[0]}</span><span>${s[1]}</span><div class="faces" role="group" aria-label="${s[0]} 스스로 평가">${FACES.map((fc,j)=>`<button type="button" class="face" data-self="${i}|${j}" aria-pressed="${S.self[i]===j}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff6d6" stroke="#5a4a1a" stroke-width="1.4"/><circle cx="8.6" cy="9.8" r="1.2" fill="#5a4a1a"/><circle cx="15.4" cy="9.8" r="1.2" fill="#5a4a1a"/><path d="${fc[1]}" fill="none" stroke="#5a4a1a" stroke-width="1.5" stroke-linecap="round"/></svg>${fc[0]}</button>`).join('')}</div></div>`).join('');
+  const items=[];if(S.q1g)Q1.forEach(q=>items.push(S.q1[q.k]===q.ans));if(S.q2g)items.push(+S.cnt[1]===S.res[1],+S.cnt[2]===S.res[2],S.q2===Q2OPTS[0]);if(S.q3g)items.push(...q3Items());
+  const m=S.mk;
+  $('scoreBoard').innerHTML=`<div><div class="score">${items.filter(Boolean).length}<span style="font-size:1.2rem;color:var(--muted)"> / 15</span></div><span class="hint">채점 문항 맞은 개수 ${items.length<15?`(채점한 문항 ${items.length}개)`:''}</span></div>
+   <ul style="margin:0;padding-left:1.1em;flex:1;min-width:220px">
+    <li>준비물 알아보기: ${SUPPLIES.filter(s=>S.seen[s.id]).length} / ${SUPPLIES.length}가지</li>
+    <li>전자석 만들기: 종이 ${m.paper}/4바퀴 · 에나멜선 ${m.turns}/100번 · 사포질 ${Math.round((m.sand.L+m.sand.R)*50)}%</li>
+    <li>철 고리 실험: 전지 한 개 ${S.res[1]!==undefined?'✓':'○'} · 전지 두 개 ${S.res[2]!==undefined?'✓':'○'}</li>
+    <li>나침반 실험: 바꾸기 전 ${S.obs.pre?'✓':'○'} · 바꾼 뒤 ${S.obs.post?'✓':'○'}</li>
+    <li>정리해요: ${S.summary.trim()?'썼어요':'아직 안 썼어요'} · 스스로 평가: ${Object.keys(S.self).length} / 3</li></ul>`;
+}
+['ban','bun','name','proc','learn'].forEach(k=>$('rep_'+k).addEventListener('input',e=>{S.rep[k]=e.target.value;save();}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-self]');if(!b)return;const [i,j]=b.dataset.self.split('|').map(Number);S.self[i]=j;save();renderReport();renderSteps();});
+
+$('resetBtn').addEventListener('click',()=>{$('resetConfirm').hidden=false;});
+$('resetNo').addEventListener('click',()=>{$('resetConfirm').hidden=true;});
+$('resetYes').addEventListener('click',()=>{S=fresh();for(const k in RS)delete RS[k];NS.L={a:-90,v:0};NS.R={a:-90,v:0};selStk=null;save();$('resetConfirm').hidden=true;go(0);});
+
+function renderAll(){renderSteps();renderSupplies();buildMk();buildCirc('c1');renderQ1();renderTabs3();buildCirc('c2');renderQ2();buildCirc('c3');kickCompass();renderQ3();renderSummary();renderReport();}
+document.querySelectorAll('[data-scene]').forEach(s=>s.hidden=(+s.dataset.scene!==S.step));
+renderAll();
+
+})();
+</script>
+</body>
+</html>
