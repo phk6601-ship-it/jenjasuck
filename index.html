@@ -279,6 +279,24 @@ textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--l
 .cntfb{font-size:.88rem;color:var(--muted)}.cntfb.ok{color:var(--ok);font-weight:700}.cntfb.bad{color:var(--bad);font-weight:700}
 @media (prefers-reduced-motion:reduce){.iring{transition:none}}
 @media (max-width:640px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.morecmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.morecmp{grid-template-columns:1fr}}
+.morehalf{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.mhead{font-family:var(--display);font-size:1.05rem;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#1b2a33}
+.mhead.base{background:#d6ebf7}.mhead.chg{background:#ffe3c9}
+.mtag{font-family:var(--body);font-size:.75rem;font-weight:700;background:#fff;border-radius:999px;padding:1px 8px;color:#0b6f80}.mtag.chg{color:#c2410c}
+.mstage{line-height:0;background:#f7f9fa}.mstage svg{width:100%;height:auto;display:block}
+.mmeter{display:flex;align-items:center;gap:10px;padding:10px 12px 0;font-size:.92rem}
+.mmeter .bar{flex:1;height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.mmeter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0a874,#c2410c);transition:width .9s ease-out}
+.mmeter b{font-family:var(--display);font-weight:400;min-width:4.5em}
+.mnote{margin:6px 12px 12px;font-size:.95rem}
+.flow{animation:flow .8s linear infinite}.flow.fast{animation-duration:.35s}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.wiggle{animation:wiggle .18s ease-in-out infinite alternate}
+@keyframes wiggle{from{transform:translate(-1.5px,0)}to{transform:translate(1.5px,-1px)}}
+.hum{animation:pulse 1.2s ease-in-out infinite}
+.spark{animation:pulse .3s linear infinite}
 .phase{font-family:var(--display);font-size:.98rem;padding:4px 12px;border-radius:999px;background:#d6ebf7;color:#1b2a33}
 .phase.after{background:#dcefd2}
 .compass{cursor:grab}.compass .cpnear{opacity:0}.compass.near .cpnear{opacity:1}
@@ -471,9 +489,21 @@ textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--l
       <div class="sentence">• 전자석은 연결한 전지의 방향을 반대로 바꾸면 ( <span class="blank" id="q3Choices"></span> )</div>
       <div class="row-end"><span class="hint">두 경우를 모두 관찰하고 채운 뒤 채점해요.</span><button class="btn" type="button" id="q3Grade">채점하기</button></div>
       <div id="q3Fb"></div>
-    </div><div class="row-end"><button class="btn alt" type="button" data-go="3">← 전지 개수 실험</button><button class="btn" type="button" data-go="5">정리해요 →</button></div>
+    </div><div class="row-end"><button class="btn alt" type="button" data-go="3">← 전지 개수 실험</button><button class="btn" type="button" data-go="5">더 알아보기 →</button></div>
   </section>
   <section class="scene" data-scene="5" hidden>
+    <div class="scene-head">
+      <span class="tag">더 알아보기</span>
+      <h2>이렇게 바꾸면 전자석은 어떻게 될까?</h2>
+      <p class="lead">왼쪽은 우리가 만든 전자석이고, 오른쪽은 한 가지만 바꾼 전자석이에요. 같은 전지(1.5 V 한 개)를 연결해 비교해 봐요.</p>
+    </div>
+    <div class="row-end"><div class="cardtabs setups" id="moreTabs" role="tablist" aria-label="알아볼 내용 고르기"></div></div>
+    <div class="panel qblock" id="moreQ"></div>
+    <div class="morecmp"><div class="morehalf" id="moreL"></div><div class="morehalf" id="moreR"></div></div>
+    <div id="moreFb"></div>
+    <div class="row-end"><button class="btn alt" type="button" data-go="4">← 나침반 실험</button><button class="btn" type="button" data-go="6">정리해요 →</button></div>
+  </section>
+  <section class="scene" data-scene="6" hidden>
     <div class="scene-head">
       <span class="tag">정리해요</span>
       <p class="q"><span class="num">●</span><span>전자석의 성질을 영구 자석의 성질과 비교해 써 봅시다.</span></p>
@@ -486,9 +516,9 @@ textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--l
     </div>
     <div class="row-end"><span class="hint">다 썼으면 예시 답과 비교해 보세요.</span><button class="btn" type="button" id="sumCheck">예시 답과 비교하기</button></div>
     <div id="sumFb"></div>
-    <div class="row-end"><button class="btn alt" type="button" data-go="4">← 나침반 실험</button><button class="btn" type="button" data-go="6">탐구 보고서 쓰기 →</button></div>
+    <div class="row-end"><button class="btn alt" type="button" data-go="5">← 더 알아보기</button><button class="btn" type="button" data-go="7">탐구 보고서 쓰기 →</button></div>
   </section>
-  <section class="scene" data-scene="6" hidden>
+  <section class="scene" data-scene="7" hidden>
     <div class="scene-head">
       <span class="tag">탐구 보고서</span>
       <p class="lead">탐구 보고서 작성하는 방법은 『과학』 107쪽을 참고합니다. 탐구 결과는 앞에서 쓴 답으로 채워져요.</p>
@@ -507,7 +537,7 @@ textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--l
     <div class="scene-head" style="margin-top:8px"><span class="tag" style="background:var(--glow);color:#1b2a33">스스로 평가하기</span></div>
     <div class="selfeval" id="selfEval"></div>
     <div class="panel qblock"><h3 style="font-size:1.3rem">나의 탐구 기록</h3><div class="scoreboard" id="scoreBoard"></div></div>
-    <div class="row-end"><button class="btn alt" type="button" data-go="5">← 정리해요</button><button class="btn alt" type="button" data-go="0">처음 화면으로</button></div>
+    <div class="row-end"><button class="btn alt" type="button" data-go="6">← 정리해요</button><button class="btn alt" type="button" data-go="0">처음 화면으로</button></div>
   </section>
   </main>
 </div>
@@ -856,7 +886,7 @@ const SUPPLIES=[
  {id:'sticker',name:'나침반 붙임딱지',count:'77쪽',desc:'교과서 77쪽에 있는 붙임딱지예요.',use:'나침반 바늘이 가리키는 방향을 나타낼 때 써요.'},
  {id:'gloves',name:'면장갑',count:'',desc:'실험할 때 손을 보호해 주는 장갑이에요.',use:'날카로운 볼트와 에나멜선으로부터 손을 지켜요.'}
 ];
-const STEPS=['준비물','전자석 만들기','회로·철 고리','전지 개수','나침반','정리해요','탐구 보고서'];
+const STEPS=['준비물','전자석 만들기','회로·철 고리','전지 개수','나침반','더 알아보기','정리해요','탐구 보고서'];
 const MKSUB=[
  {t:'1 종이 감기',img:'data:image/jpeg;base64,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',text:'둥근 머리 볼트에 종이를 감고, 셀로판테이프로 고정합니다.'},
  {t:'2 에나멜선 감기',img:'data:image/jpeg;base64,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',text:'종이 위에 에나멜선을 한쪽 방향으로 촘촘히 100번 정도 감습니다.',during:'에나멜선을 감을 때 양쪽 끝부분을 5 cm 정도 남깁니다.'},
@@ -869,7 +899,7 @@ const KEY='electromagnet-lab-v1';
 function mkDefaults(){return {sub:0,paper:0,tape:null,tp:{x:700,y:292},turns:0,sand:{L:0,R:0},sp:{x:118,y:392}};}
 function cpDefaults(){return {L:{x:410,y:478,placed:false},R:{x:530,y:478,placed:false}};}
 function fresh(){return {step:0,seen:{},active:null,mk:mkDefaults(),lw:{},sw:{},cell:{},em:{},cur:0,tested:{},res:{},q1:{},q1g:false,cnt:{},q2:null,q2g:false,
-  cp:cpDefaults(),flip3:false,obs:{},obsDir:{},stk:{pre:{},post:{}},pole:{pre:{},post:{}},q3:null,q3g:false,summary:'',sumShown:false,rep:{},self:{}};}
+  cp:cpDefaults(),more:{tab:0,pred:{},ran:{},seenC:false},flip3:false,obs:{},obsDir:{},stk:{pre:{},post:{}},pole:{pre:{},post:{}},q3:null,q3g:false,summary:'',sumShown:false,rep:{},self:{}};}
 let S=fresh();
 try{const raw=localStorage.getItem(KEY); if(raw){S=Object.assign(fresh(),JSON.parse(raw));S.mk=Object.assign(mkDefaults(),S.mk);}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -904,8 +934,9 @@ function stepDone(i){
   if(i===2) return S.q1g;
   if(i===3) return S.q2g;
   if(i===4) return S.q3g;
-  if(i===5) return !!S.sumShown;
-  if(i===6) return Object.keys(S.self).length===3;
+  if(i===5) return moreDone();
+  if(i===6) return !!S.sumShown;
+  if(i===7) return Object.keys(S.self).length===3;
 }
 function renderSteps(){
   $('steps').innerHTML=STEPS.map((t,i)=>`<button type="button" data-go="${i}" ${S.step===i?'aria-current="step"':''} class="${stepDone(i)?'done':''}"><span class="n">${stepDone(i)?'✓':i+1}</span><span class="t">${t}</span></button>`).join('');
@@ -1391,6 +1422,115 @@ $('q3Grade').addEventListener('click',()=>{
   if(miss||!S.q3){$('q3Fb').innerHTML='<div class="fb bad">붙임딱지 네 곳, 극 네 칸, 마지막 문장을 모두 채워 주세요.</div>';return;}
   S.q3g=true;save();renderQ3();renderSteps();});
 
+/* ================= 더 알아보기 ================= */
+const MORE=[
+ {t:'① 철 대신 플라스틱이면?',
+  q:'둥근 머리 볼트(철) 대신 <b>둥근 플라스틱 막대</b>에 에나멜선을 감아 전자석을 만들면, 둥근 철 고리가 어떻게 될까요?',
+  opts:['더 많이 붙어요','비슷하게 붙어요','거의 붙지 않아요'],ans:'거의 붙지 않아요',
+  L:{title:'둥근 머리 볼트(철)에 감은 전자석',core:'iron',paper:true,dense:true,rings:5,meter:1,note:'철 고리가 5개 붙었어요.'},
+  R:{title:'둥근 플라스틱 막대에 감은 전자석',core:'plastic',paper:true,dense:true,rings:0,meter:0.06,wiggle:true,note:'철 고리가 살짝 떨리기만 하고 붙지 않아요.'},
+  explain:'철 볼트는 전기가 흐를 때 함께 자석처럼 변해서 전자석의 힘을 크게 키워 줘요. 플라스틱은 자석에 붙지 않는 물질이라 이런 도움을 주지 못해요. 에나멜선만으로 생기는 힘은 아주 약해서 철 고리가 거의 붙지 않아요. 그래서 전자석을 만들 때는 철로 된 둥근 머리 볼트를 써요.'},
+ {t:'② 종이를 감지 않으면?',
+  q:'둥근 머리 볼트에 <b>종이를 감지 않고</b> 에나멜선을 바로 감으면 어떻게 될까요?',
+  opts:['아무 차이가 없어요','에나멜선이 긁혀 전자석이 약해질 수 있어요','전자석이 더 세져요'],ans:'에나멜선이 긁혀 전자석이 약해질 수 있어요',
+  L:{title:'종이를 감고 에나멜선을 감은 전자석',core:'iron',paper:true,dense:true,rings:5,meter:1,note:'철 고리가 5개 붙었어요.'},
+  R:{title:'종이 없이 볼트에 바로 감은 전자석',core:'iron',paper:false,dense:true,rings:1,meter:0.25,scratch:true,hot:true,note:'철 고리가 1개만 붙고, 에나멜선이 뜨거워졌어요.'},
+  explain:'볼트에는 나사산(울퉁불퉁한 홈)이 있어서, 종이 없이 바로 감으면 에나멜선의 코팅이 긁혀 벗겨질 수 있어요. 코팅이 벗겨진 곳이 볼트에 닿으면 전기가 에나멜선을 따라 빙빙 돌지 않고 철 볼트를 통해 지름길로 흘러 버려요. 그러면 전자석의 세기가 약해지고 에나멜선이 뜨거워질 수 있어요. 그래서 볼트에 종이를 먼저 감아 에나멜선을 보호해요. (코팅이 긁히지 않았다면 큰 차이가 없을 수도 있어요.)'},
+ {t:'③ 촘촘히 vs 듬성듬성',static:true,
+  L:{title:'촘촘히 많이 감은 전자석 (100번)',core:'iron',paper:true,dense:true,rings:5,meter:1,note:'철 고리가 5개 붙었어요.'},
+  R:{title:'듬성듬성 적게 감은 전자석 (약 30번)',core:'iron',paper:true,dense:false,rings:2,meter:0.4,note:'철 고리가 2개만 붙었어요.'},
+  explain:'같은 전지를 연결해도 에나멜선을 촘촘히 많이 감은 전자석이 듬성듬성 적게 감은 전자석보다 세기가 세요. 그래서 전자석을 만들 때 에나멜선을 한쪽 방향으로 촘촘히 감아요.'}
+];
+let moreTimer=0;
+function plasticRod(x0,x1,cy,h){return `<g filter="url(#GShadow)"><rect x="${x0}" y="${cy-h}" width="${x1-x0}" height="${2*h}" rx="${h}" fill="#f2cf5b" stroke="#c99a10" stroke-width="1.4"/></g>
+  <rect x="${x0+6}" y="${cy-h+3}" width="${x1-x0-12}" height="4" rx="2" fill="#fff3b8" opacity=".8"/>
+  <text x="${x0+4}" y="${cy+h+16}" font-size="12" font-weight="700" fill="#8a6400" font-family="sans-serif">플라스틱 막대</text>`;}
+function emVar(cx,cy,o,on){
+  const s0=cx-112,s1=cx+124,c0=cx-98,span=200,n=o.dense?100:28,sp=span/(n-1),r=o.paper?13:11.5,rc=r+2;
+  let coil='';for(let i=0;i<n;i++){const x=c0+i*sp;coil+=`M${f(x)} ${f(cy-rc)}L${f(x+3)} ${f(cy+rc)}`;}
+  const lastX=c0+(n-1)*sp+3;
+  let s=o.core==='iron'?boltSvg(s0,s1,cy,11):plasticRod(s0-20,s1,cy,11);
+  if(!o.paper&&o.core==='iron') s+=Array.from({length:30},(_,i)=>`<path d="M${f(c0-2+i*6.8)} ${cy-11} l4 22" stroke="#59636a" stroke-width="1.3" opacity=".75"/>`).join('');
+  if(o.paper) s+=`<rect x="${cx-104}" y="${cy-13}" width="220" height="26" rx="2" fill="url(#GPaper)" stroke="#cfc5aa"/>`;
+  s+=`<path d="${coil}" stroke="#9b3d1e" stroke-width="${o.dense?1.9:2.6}" stroke-linecap="round"/><path d="${coil}" stroke="#e7a07a" stroke-width=".7" opacity=".6" transform="translate(-.5 0)"/>
+    <rect x="${c0-1}" y="${cy-rc-1}" width="${f(span+6)}" height="${2*rc+2}" fill="url(#GCoilShade)" pointer-events="none"/>`;
+  s+=tailSvg({x:c0,y:cy-rc},{x:cx-150,y:cy-86},1,3.4)+tailSvg({x:lastX,y:cy-rc},{x:cx+152,y:cy-86},1,3.4);
+  if(on&&!o.scratch) s+=`<rect class="hum" x="${c0-4}" y="${cy-rc-5}" width="${span+12}" height="${2*rc+10}" rx="8" fill="none" stroke="#ffd23f" stroke-width="3" opacity=".7"/>`;
+  if(o.scratch){
+    const p1={x:c0+46,y:cy+rc-2},p2={x:c0+span-46,y:cy+rc-2};
+    s+=[p1,p2].map(p=>`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="4" fill="#f6b27e" stroke="#fff" stroke-width="1"/>`).join('');
+    if(on) s+=`<path d="M${f(p1.x)} ${cy} H${f(p2.x)}" stroke="#ff8a1e" stroke-width="7" opacity=".45" filter="url(#GShadow)"/>
+      <path class="flow fast" d="M${f(p1.x)} ${cy} H${f(p2.x)}" stroke="#ffe08a" stroke-width="3" stroke-dasharray="6 7"/>
+      <text x="${cx}" y="${cy+44}" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c" font-family="sans-serif">볼트로 새는 전기 (지름길)</text>`;
+    if(on&&o.hot) s+=`<rect class="hot" x="${c0-6}" y="${cy-rc-7}" width="${span+14}" height="${2*rc+14}" rx="9" fill="#ff3b1f" opacity=".3"/>
+      <text class="hottxt" x="${cx}" y="${cy-rc-14}" text-anchor="middle" font-size="15" font-weight="700" fill="#c8373d" font-family="sans-serif">앗, 뜨거워요!</text>`;
+    // 확대 그림
+    const m={x:cx-118,y:cy+118};
+    s+=`<path d="M${f(p1.x)} ${f(p1.y)} L${m.x+30} ${m.y-30}" stroke="#6c7d87" stroke-width="1.5" stroke-dasharray="4 3"/>
+     <g><circle cx="${m.x}" cy="${m.y}" r="46" fill="#f4f6f8" stroke="#2b2f36" stroke-width="4"/>
+     <clipPath id="Gmag"><circle cx="${m.x}" cy="${m.y}" r="44"/></clipPath>
+     <g clip-path="url(#Gmag)"><rect x="${m.x-46}" y="${m.y+2}" width="92" height="44" fill="#a9b3ba"/>
+      <path d="M${m.x-46} ${m.y+4} ${Array.from({length:8},(_,i)=>`l6 -12 l6 12`).join(' ')}" fill="#c3ccd2" stroke="#59636a" stroke-width="1.5"/>
+      <path d="M${m.x-46} ${m.y-14} H${m.x+46}" stroke="#9b3d1e" stroke-width="12"/><path d="M${m.x-46} ${m.y-14} H${m.x+46}" stroke="#d98a5c" stroke-width="2" opacity=".7"/>
+      <path d="M${m.x-10} ${m.y-9} h18" stroke="#f6b27e" stroke-width="5" stroke-linecap="round"/>
+      ${on?`<path class="spark" d="M${m.x} ${m.y-6} l4 8 l-6 2 l6 9" stroke="#ffd23f" stroke-width="2.5" fill="none"/>`:''}</g>
+     <text x="${m.x}" y="${m.y+62}" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c" font-family="sans-serif">나사산에 긁혀 벗겨진 코팅</text></g>`;
+  }
+  return s;
+}
+function moreHalf(o,on,P){
+  const cx=200,cy=196,ends={x:cx+128,y:cy},pile={x:332,y:318};
+  const wires=`<path d="M116 72 C70 72 48 90 50 110" fill="none" stroke="#d8343a" stroke-width="3.2"/>
+   <path d="M286 72 H322" fill="none" stroke="#2a2c30" stroke-width="3.2"/><path d="M358 72 C374 80 360 98 352 110" fill="none" stroke="#2a2c30" stroke-width="3.2"/>
+   <circle cx="324" cy="72" r="4" fill="#59636a"/><circle cx="358" cy="72" r="4" fill="#59636a"/>
+   <path d="M324 72 L${on?'358 72':'352 50'}" stroke="#9aa4ab" stroke-width="4" stroke-linecap="round"/>
+   <text x="341" y="98" text-anchor="middle" font-size="11" fill="${on?'#1f8a4c':'#7b858c'}" font-weight="700" font-family="sans-serif">${on?'스위치 닫힘':'스위치 열림'}</text>
+   <rect x="44" y="104" width="10" height="14" rx="2" fill="#d8343a"/><rect x="346" y="104" width="10" height="14" rx="2" fill="#2a2c30"/>
+   ${on?`<path class="flow" d="M116 72 C70 72 48 90 50 110" fill="none" stroke="#ffe08a" stroke-width="2" stroke-dasharray="5 8"/><path class="flow" d="M352 110 C360 98 374 80 358 72 L324 72 L286 72" fill="none" stroke="#ffe08a" stroke-width="2" stroke-dasharray="5 8"/>`:''}`;
+  const n=on?o.rings:0;
+  const rings=Array.from({length:12},(_,i)=>{const a=i*2.39996,rr=Math.sqrt((i+0.5)/12),home={x:pile.x+Math.cos(a)*rr*44,y:pile.y+Math.sin(a)*rr*14};
+    const col=i%3,row=Math.floor(i/3),stuck={x:ends.x-12+col*14+(row%2?5:0),y:ends.y+20+row*14};
+    return `<g class="iring" data-home="${f(home.x)},${f(home.y)}" data-stuck="${f(stuck.x)},${f(stuck.y)}" style="transform:translate(${f(home.x)}px,${f(home.y)}px)"><g class="${on&&o.wiggle&&i===0?'wiggle':''}"><circle r="7" fill="none" stroke="#7d878e" stroke-width="3"/><circle r="7" fill="none" stroke="#f4f6f8" stroke-width="1.1" stroke-dasharray="6 50"/></g></g>`;}).join('');
+  return pfx(P,`<svg viewBox="0 0 400 380" role="img" aria-label="${o.title}">${DEFS}${EMDEFS}
+   <rect width="400" height="380" fill="#f7f9fa"/>
+   ${cell(120,40,160)}${wires}${emVar(cx,cy,o,on)}
+   <ellipse cx="${pile.x}" cy="${pile.y+5}" rx="56" ry="20" fill="#33424c" opacity=".07"/>
+   <text x="${pile.x}" y="${pile.y+40}" text-anchor="middle" font-size="12" fill="#6c7d87" font-family="sans-serif">둥근 철 고리</text>
+   <g class="ringlayer">${rings}</g></svg>`);
+}
+function moreRender(animate){
+  const M=S.more,i=M.tab,X=MORE[i],on=X.static||!!M.ran[i];
+  if(X.static&&!M.seenC){M.seenC=true;save();renderSteps();}
+  $('moreTabs').innerHTML=MORE.map((x,j)=>`<button type="button" role="tab" data-more="${j}" aria-selected="${i===j}">${x.t}${(x.static?M.seenC:M.ran[j])?' <span class="tick">✓</span>':''}</button>`).join('');
+  const pred=M.pred[i];
+  $('moreQ').innerHTML=X.static?`<p class="q"><span class="num">?</span><span>에나멜선을 <b>촘촘히 많이</b> 감은 전자석과 <b>듬성듬성 적게</b> 감은 전자석에 같은 전지를 연결하면 어떻게 다를까요? 그림을 비교해 보세요.</span></p>`
+   :`<p class="q"><span class="num">?</span><span>${X.q}</span></p>
+     <div class="choices"><span class="hint" style="align-self:center">내 예상:</span>${X.opts.map(o=>`<button type="button" class="choice" data-mpred="${esc(o)}" aria-pressed="${pred===o}" ${M.ran[i]?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+     <div class="row-end"><span class="hint">${M.ran[i]?'실험 결과를 왼쪽과 비교해 보세요.':pred?'예상을 골랐어요. 스위치를 닫아 확인해 봐요!':'먼저 예상을 골라요.'}</span>
+       <span style="display:flex;gap:8px">${M.ran[i]?`<button class="btn alt" type="button" id="moreAgain">다시 해 보기</button>`:''}<button class="btn" type="button" id="moreRun" ${!pred||M.ran[i]?'disabled':''}>스위치 닫고 확인하기</button></span></div>`;
+  ['L','R'].forEach(side=>{const o=X[side],box=$('more'+side);
+    box.innerHTML=`<div class="mhead ${side==='L'?'base':'chg'}">${side==='L'?'<span class="mtag">우리가 만든 전자석</span>':'<span class="mtag chg">바꾼 전자석</span>'}${o.title}</div>
+     <div class="mstage">${moreHalf(o,on,'Q'+side+i)}</div>
+     <div class="mmeter"><span>자석의 세기</span><div class="bar"><i style="width:${on&&!animate?Math.round(o.meter*100):0}%"></i></div><b>${on?(o.meter>=0.9?'셈':o.meter>=0.3?'약함':'아주 약함'):'?'}</b></div>
+     <p class="mnote">${on?o.note:'스위치를 닫으면 결과가 나타나요.'}</p>`;});
+  if(on&&!X.static){const same=pred===X.ans;
+    $('moreFb').innerHTML=`<div class="result ${same?'on':'off'} pop"><h3>${X.ans==='거의 붙지 않아요'?'플라스틱 막대로는 전자석의 힘이 거의 나타나지 않아요':'종이가 없으면 전자석이 약해질 수 있어요'}</h3>
+      <p>내 예상: “${esc(pred||'')}” <span class="chip ${same?'ok':'bad'}">${same?'예상과 같아요':'예상과 달라요'}</span></p><p>${X.explain}</p></div>`;}
+  else if(X.static) $('moreFb').innerHTML=`<div class="result on"><h3>촘촘히 많이 감을수록 전자석의 세기가 세요</h3><p>${X.explain}</p></div>`;
+  else $('moreFb').innerHTML='';
+  const placeStuck=()=>['L','R'].forEach(side=>{const o=X[side];$('more'+side).querySelectorAll('.iring').forEach((g,k)=>{if(k<o.rings){const [x,y]=g.dataset.stuck.split(',');g.style.transform=`translate(${x}px,${y}px)`;g.classList.add('stuck');}});
+    $('more'+side).querySelector('.mmeter i').style.width=Math.round(o.meter*100)+'%';});
+  clearTimeout(moreTimer);
+  if(on){if(animate){moreTimer=setTimeout(()=>{placeStuck();sClink(5);},650);}else placeStuck();}
+}
+function moreDone(){const M=S.more;return !!(M.ran[0]&&M.ran[1]&&M.seenC);}
+document.addEventListener('click',e=>{let b;
+  if((b=e.target.closest('[data-more]'))){S.more.tab=+b.dataset.more;save();moreRender(MORE[S.more.tab].static);}
+  else if((b=e.target.closest('[data-mpred]'))&&!b.disabled){S.more.pred[S.more.tab]=b.dataset.mpred;save();moreRender(false);}
+  else if(e.target.closest('#moreRun')){ac();tone(520,0.06,0.07,'square');S.more.ran[S.more.tab]=true;save();moreRender(true);renderSteps();}
+  else if(e.target.closest('#moreAgain')){S.more.ran[S.more.tab]=false;delete S.more.pred[S.more.tab];save();moreRender(false);}
+});
+
 /* ================= 정리해요 ================= */
 const MODEL='공통점: 전자석과 영구 자석은 모두 철로 된 물체를 끌어당기고, N극과 S극이 있습니다.\n차이점: 영구 자석은 항상 자석의 성질이 있지만, 전자석은 전기가 흐를 때만 자석의 성질이 나타납니다. 영구 자석은 세기와 극을 바꿀 수 없지만, 전자석은 직렬연결한 전지의 개수를 달리해 세기를 바꿀 수 있고, 전지의 방향을 바꾸어 극을 바꿀 수 있습니다.';
 function renderSummary(){
@@ -1435,6 +1575,7 @@ function renderReport(){
     <li>전자석 만들기: 종이 ${m.paper}/4바퀴 · 에나멜선 ${m.turns}/100번 · 사포질 ${Math.round((m.sand.L+m.sand.R)*50)}%</li>
     <li>철 고리 실험: 전지 한 개 ${S.res[1]!==undefined?'✓':'○'} · 전지 두 개 ${S.res[2]!==undefined?'✓':'○'}</li>
     <li>나침반 실험: 바꾸기 전 ${S.obs.pre?'✓':'○'} · 바꾼 뒤 ${S.obs.post?'✓':'○'}</li>
+    <li>더 알아보기: 플라스틱 막대 ${S.more.ran[0]?'✓':'○'} · 종이 없이 ${S.more.ran[1]?'✓':'○'} · 촘촘히/듬성듬성 ${S.more.seenC?'✓':'○'}</li>
     <li>정리해요: ${S.summary.trim()?'썼어요':'아직 안 썼어요'} · 스스로 평가: ${Object.keys(S.self).length} / 3</li></ul>`;
 }
 ['ban','bun','name','proc','learn'].forEach(k=>$('rep_'+k).addEventListener('input',e=>{S.rep[k]=e.target.value;save();}));
@@ -1444,7 +1585,7 @@ $('resetBtn').addEventListener('click',()=>{$('resetConfirm').hidden=false;});
 $('resetNo').addEventListener('click',()=>{$('resetConfirm').hidden=true;});
 $('resetYes').addEventListener('click',()=>{S=fresh();for(const k in RS)delete RS[k];NS.L={a:-90,v:0};NS.R={a:-90,v:0};selStk=null;save();$('resetConfirm').hidden=true;go(0);});
 
-function renderAll(){renderSteps();renderSupplies();buildMk();buildCirc('c1');renderQ1();renderTabs3();buildCirc('c2');renderQ2();buildCirc('c3');kickCompass();renderQ3();renderSummary();renderReport();}
+function renderAll(){renderSteps();renderSupplies();buildMk();buildCirc('c1');renderQ1();renderTabs3();buildCirc('c2');renderQ2();buildCirc('c3');kickCompass();renderQ3();moreRender(false);renderSummary();renderReport();}
 document.querySelectorAll('[data-scene]').forEach(s=>s.hidden=(+s.dataset.scene!==S.step));
 renderAll();
 
