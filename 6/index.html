@@ -169,6 +169,17 @@ nav button[aria-pressed=true]{background:linear-gradient(#dcf691,#b9e24e);box-sh
 /* 폰에서도 책갈피 숫자 밑에 단원 이름을 보여 준다 */
 @media(max-width:760px){:root{--edge:46px}#edge button{width:42px;padding:0 4px 0 0;font-size:16px;gap:2px}#edge button span{display:block;font-size:11.5px;letter-spacing:-.06em}#edge button:hover,#edge button[aria-pressed=true]{width:46px}}
 @media(max-width:700px){#right{width:100%;gap:6px!important}nav{flex:1 1 auto;width:auto!important;overflow-x:auto;scrollbar-width:none;border-radius:20px}nav button{flex:1 0 auto!important;padding:0 6px!important;font-size:12.5px!important}#memoBtn{flex:none;width:62px;padding:0 6px!important;font-size:13px!important;line-height:1.2}}
+/* 차시 표지: 차시 색을 바탕 전체에 깐다 */
+#lc{background:var(--c);grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:0 2vw;padding:clamp(16px,4vh,48px) clamp(18px,3vw,48px) 0 clamp(22px,5.6vw,88px)}
+#lc .arc{position:absolute;right:-6%;bottom:-9%;width:72%;height:112%;pointer-events:none}
+#lc .tx{position:relative;z-index:1;display:grid;gap:clamp(14px,3vh,30px);justify-items:start;padding-bottom:clamp(16px,4vh,44px)}#lc .pillt{background:#fffdf4;border-color:var(--pen);font-size:clamp(14px,1.5vw,20px)}
+#lc h2{margin:0;display:grid;gap:clamp(8px,1.6vh,16px);font-weight:900;letter-spacing:-.05em;line-height:1.14;font-size:clamp(33px,min(5vw,10vh),74px)}#lc h2 em{font-style:normal;width:1.5em;height:1.5em;border-radius:50%;background:var(--pen);color:#fff;display:grid;place-items:center;font-size:.72em;letter-spacing:0}
+#lc p{margin:0;font-weight:700;font-size:clamp(17px,1.7vw,24px)}#lc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:9px}#lc ol button{background:#fffdf4;border:2.5px solid var(--pen);min-height:46px;padding:0 16px 0 7px;font-weight:800;font-size:clamp(15px,1.4vw,19px);display:inline-flex;align-items:center;gap:8px;letter-spacing:-.03em}#lc ol b{width:29px;height:29px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:.9em}#lc ol button:hover{background:#fff}
+#lc .go button{min-height:62px;font-size:clamp(20px,2vw,26px);font-weight:900;padding:0 38px;background:var(--pen);color:#fff}#lc .cr{font-size:clamp(12px,1.1vw,14px);font-weight:500;color:var(--pen)}
+#lc .art{position:relative;z-index:1;align-self:end;display:grid;justify-items:center;align-content:end;gap:clamp(6px,1.6vh,16px);height:100%}#lc .art img{width:auto;max-width:100%;max-height:min(66vh,640px);object-fit:contain;filter:drop-shadow(0 18px 14px #0003);margin-bottom:clamp(6px,2vh,22px)}
+#lc .say{position:relative;background:#fffdf4;border:3px solid var(--pen);border-radius:28px;padding:.7em 1.3em .75em;font-weight:800;font-size:clamp(17px,1.9vw,26px);line-height:1.35;letter-spacing:-.03em;text-align:center}#lc .say::after{content:'';position:absolute;left:50%;bottom:-13px;width:20px;height:20px;background:#fffdf4;border:solid var(--pen);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
+@media(max-width:760px){#lc{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:22px 18px 0 20px;gap:14px}#lc .tx{gap:15px;padding-bottom:0}#lc .art{height:auto}#lc .art img{max-height:36vh}#lc .arc{width:130%;right:-15%;height:62%}#lc ol{gap:7px}#lc ol button{min-height:44px;font-size:15px;padding-right:12px}#lc .go button{min-height:56px}}
+:root{--l4:#7fd2c4}#lc .arc{overflow:visible}#lc h2 span{text-wrap:balance}
 
 </style>
 </head>
@@ -195,6 +206,7 @@ nav button[aria-pressed=true]{background:linear-gradient(#dcf691,#b9e24e);box-sh
     <div class="side"><div class="tl"><button class="back">◀ 이전 화면</button><span class="pillt">전자석의 성질</span></div><h2>목차</h2><img data-img="staff" alt=""></div>
     <div class="ls"><ol></ol><p class="cr">제작 <b>대구강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.<br>수업에서는 자유롭게 쓰셔도 됩니다. 수정해서 다시 올리거나 파는 것은 안 됩니다.</p></div>
   </div>
+  <div class="page" id="lc" hidden></div>
 </section>
 <section id="memo" hidden aria-label="실험관찰 기록장"><article tabindex="-1"></article></section>
 <div id="app">
@@ -4686,6 +4698,8 @@ const LS=[
  {t:'전자석은 어떤 성질이 있을까?',h:'전자석의 성질',e:'성질',p:'실험해요 ②',d:'스위치, 전지 개수, 전지 방향을 바꾸어 보기',s:[['onoff','스위치'],['cells','전지 개수'],['poles','전지 방향']]},
  {t:'배운 내용을 정리해 볼까요?',h:'정리하기',e:'정리',p:'정리해요',d:'영구 자석과 비교하기, ○× 문제로 전지 충전하기',s:[['sort','자석 나누기'],['ox','○× 충전']]},
  {t:'전자석 기중기 기사가 되어 볼까?',h:'전자석 기중기',e:'게임',p:'마무리 게임',d:'켜고, 끄고, 세게, 거꾸로! 고물상을 정리하기',s:[['crane','게임']]}];
+/* 차시 표지: 털뭉치 모습과 여는 질문 */
+const LCV=[['wave','닿지도 않았는데<br>클립이 왜 움직일까요?'],['make','전기로 자석을<br>만들 수 있을까요?'],['teach','감기만 했는데<br>왜 자석이 될까요?'],['compass','전지를 뒤집으면<br>자석도 바뀔까요?'],['staff','막대자석과<br>무엇이 다를까요?'],['happy','자동차도<br>번쩍 들 수 있을까요?']];
 const NOTE=[
  {t:'1. 자석 주변의 자기장',p:'미리 알아보기',i:[
   ['철가루를 뿌리면 어떤 모습이 되나요?','1','철가루가 자석의 [[힘을 따라 줄을 섭니다|반대쪽으로 모두 달아납니다]]. 철가루는 자석의 [[양쪽 끝|가운데]]에 가장 많이 모입니다.'],
@@ -4732,14 +4746,19 @@ $('#tabs').innerHTML=LS.map((l,i)=>l.s.map(([s,t])=>`<button data-step="${s}" da
 $$('#book [data-img]').forEach(i=>i.src=IMG[i.dataset.img]);
 const edge=()=>$$('#edge button').forEach(b=>press(b,+b.dataset.l6==lesson&&(lesson>=0||$('#cv').hidden)));
 /* 지나온 화면을 적어 두고 '이전'으로 되돌아간다 */
-const trail=[];let going=false;const here=()=>$('#book').hidden?cur&&cur.id:$('#cv').hidden?'toc':'cv';
+const trail=[];let going=false;const here=()=>$('#book').hidden?cur&&cur.id:!$('#lc').hidden?'lc'+lesson:$('#cv').hidden?'toc':'cv';
 const leave=()=>{const h=here();if(!going&&h&&trail[trail.length-1]!=h){trail.push(h);if(trail.length>40)trail.shift()}$$('.back').forEach(b=>b.disabled=!trail.length)};
-function page(k){leave();if(cur&&cur.leave)cur.leave();cur=null;$('#book').hidden=false;$('#memo').hidden=true;$('#cv').hidden=k!='cv';$('#toc').hidden=k!='toc';$('#book').scrollTop=0;lesson=-1;edge()}
-function openLesson(i,s){if(SHR.only>=0&&i!=SHR.only){toast('여기까지예요!');return say('이번 시간 활동을 모두 마쳤어요. <b>실험관찰 정리</b>를 눌러 배운 것을 써 보세요.','happy')}leave();lesson=i;$('#book').hidden=true;$('#memo').hidden=true;$('#app').style.setProperty('--c',`var(--l${i+1})`);$$('#tabs button').forEach(b=>b.hidden=b.dataset.in!=i);$('#tabs').hidden=LS[i].s.length<2;$('#ttl').textContent=`${i+1}. ${LS[i].h}`;$('#memoBtn').hidden=!NOTE[i];edge();const g=going;going=true;setStep(s||LS[i].s[0][0]);going=g}
+function page(k){leave();if(cur&&cur.leave)cur.leave();cur=null;$('#book').hidden=false;$('#memo').hidden=true;$('#cv').hidden=k!='cv';$('#toc').hidden=k!='toc';$('#lc').hidden=k!='lc';$('#book').scrollTop=0;lesson=-1;edge()}
+/* 힘이 퍼지는 모양의 무늬. 자석 양쪽 극에서 나와 되돌아가는 곡선 */
+const ARCS='<svg class="arc" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" aria-hidden="true">'+[70,130,195,265,340,420].map((r,k)=>`<path d="M${300-r*.42} 470C${300-r*1.15} ${470-r*.5} ${300-r*.75} ${470-r*1.12} 300 ${470-r*1.12}S${300+r*1.15} ${470-r*.5} ${300+r*.42} 470" opacity="${.8-k*.1}"/>`).join('')+'</svg>';
+function lessonCover(i){page('lc');lesson=i;edge();const l=LS[i],c=LCV[i],p=$('#lc');p.style.setProperty('--c',`var(--l${i+1})`);
+  p.innerHTML=`${ARCS}<div class="tx"><span class="pillt">전자석의 성질 · ${l.p}</span><h2><em>${i+1}</em><span>${l.t}</span></h2>${l.s.length>1?`<ol>${l.s.map(([s,t],k)=>`<li><button data-s="${s}"><b>${k+1}</b>${t.replace(/<\/?i>/g,'')}</button></li>`).join('')}</ol>`:`<p>${l.d}</p>`}<div class="go"><button data-s="${l.s[0][0]}">시작하기</button></div><p class="cr">제작 <b>대구강북초 박홍균</b> · 무단 복제 시 처벌될 수 있습니다.</p></div><div class="art"><div class="say">${c[1]}</div><img src="${IMG[c[0]]}" alt=""></div>`;
+  p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ac();openLesson(i,b.dataset.s)})}
+function openLesson(i,s){if(SHR.only>=0&&i!=SHR.only){toast('여기까지예요!');return say('이번 시간 활동을 모두 마쳤어요. <b>실험관찰 정리</b>를 눌러 배운 것을 써 보세요.','happy')}if(!s)return lessonCover(i);leave();lesson=i;$('#book').hidden=true;$('#memo').hidden=true;$('#app').style.setProperty('--c',`var(--l${i+1})`);$$('#tabs button').forEach(b=>b.hidden=b.dataset.in!=i);$('#tabs').hidden=LS[i].s.length<2;$('#ttl').textContent=`${i+1}. ${LS[i].h}`;$('#memoBtn').hidden=!NOTE[i];edge();const g=going;going=true;setStep(s);going=g}
 const _set=setStep;setStep=id=>{leave();_set(id)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l6]');if(b){ac();+b.dataset.l6<0?page('toc'):openLesson(+b.dataset.l6)}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ac();setStep(b.dataset.step)}});
-$$('.back').forEach(b=>b.onclick=()=>{const p=trail.pop();if(!p)return;going=true;if(p=='cv'||p=='toc')page(p);else openLesson(LS.findIndex(l=>l.s.some(x=>x[0]==p)),p);going=false;$$('.back').forEach(b=>b.disabled=!trail.length)});$$('.back').forEach(b=>b.disabled=true);
+$$('.back').forEach(b=>b.onclick=()=>{const p=trail.pop();if(!p)return;going=true;if(p=='cv'||p=='toc')page(p);else if(p.startsWith('lc'))lessonCover(+p[2]);else openLesson(LS.findIndex(l=>l.s.some(x=>x[0]==p)),p);going=false;$$('.back').forEach(b=>b.disabled=!trail.length)});$$('.back').forEach(b=>b.disabled=true);
 $('[data-go]').onclick=()=>{ac();page('toc')};$('#home').onclick=()=>page('toc');$('#memoBtn').onclick=()=>memo(lesson);
 if(SHR.links)$$('#toc li').forEach((l,i)=>{const b=document.createElement('button');b.className='cp';b.textContent='학생용 주소 복사';b.onclick=async()=>{const u=new URL(`../${i+1}/`,location.href.split('#')[0]).href;try{await navigator.clipboard.writeText(u);b.textContent='복사했어요'}catch(e){b.textContent=u}setTimeout(()=>b.textContent='학생용 주소 복사',2600)};l.append(b)});
 
